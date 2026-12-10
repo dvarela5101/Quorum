@@ -834,6 +834,67 @@ Sobreviven 8 mutantes, todos sin forma de matarlos desde la interfaz: `obras.ts`
 
 ### 002c
 
+Implementador (2026-12-10). Solo 002c: plata. Más los dos menores de 002a (fecha con año 0000-0099 y fecha dada como arreglo). Sin colores.
+
+**Archivos**
+- Nuevos: `src/obras/plata.ts` (`recalcular`: cobrado sin contar anulados, por cobrar y adicionales pendientes), `src/obras/plata.test.ts`, `tests/apoyo/datos-de-plata.ts`, `tests/recorrido/seguimiento-obra-plata.test.ts`.
+- Editados: `src/obras/obras.ts` (`registrarCobro`, `anularCobro`, `registrarCobroAdicional`, `resolverCobroAdicional`; campos nuevos en la obra; `cambiarCondiciones` valida el máximo seguro y lo cobrado), `src/obras/tipos.ts` (`Cobro`, `CobroAdicional`, campos de plata en `Obra`), `src/obras/validar.ts` (`fechaHastaHoy`), `src/obras/errores.ts` (`TransicionInvalida` con un tercer parámetro opcional: "No se puede anular un cobro en estado Anulado"). `reglas.ts` no cambió: las filas de cobros ya estaban escritas en 002a y alcanzaron.
+
+**Cómo se hizo el rojo.** Primero un esqueleto que compila (operaciones que no validan ni guardan), luego cada grupo de escenarios se escribió y se vio fallar por afirmación antes de su código. Cuando una prueba fallaba por una preparación que aún no existía (`TypeError ... 'id'`) se implementó primero esa operación y se volvió a correr para ver el rojo de la afirmación.
+
+| Escenario (prueba en `plata.test.ts`) | Rojo (mensaje de la falla) | Verde |
+| --- | --- | --- |
+| los cobros suman y se compara con el valor aprobado | `expected +0 to be 35000000` | sí |
+| un cobro normal que pasa el valor aprobado se rechaza | `expected function to throw an error, but it didn't` | sí |
+| un cobro con datos inválidos se rechaza (15 filas: monto 0, -0, negativo, decimal, NaN, Infinity, null, texto, 9007199254740992; fecha "11/12/2026", "2026-02-30", 0050-06-15, 0000-01-01, 0099-12-31, arreglo `["2026-12-10"]`) | `expected function to throw an error, but it didn't` | sí |
+| la fecha de un cobro no puede ser posterior a hoy en Cali | `expected function to throw an error, but it didn't` | sí |
+| un cobro mal digitado se anula, queda visible como anulado y se registra el correcto | `expected { …(4) } to match object { monto: 15000000, …(2) }` | sí |
+| anular dos veces conserva la fecha original y un cobro ajeno da "no encontrado" | `expected function to throw an error, but it didn't` | sí |
+| un cobro anulado no cuenta al cobrar de nuevo ni al bajar la base | la primera corrida falló por la prueba (preparación: 40.000.000 y 10.000.000 vigentes pasaban de 48.000.000, `DatoInvalido: El cobro pasa el valor aprobado`); se corrigió la prueba. Rotas a mano: `c.estado === 'Registrado'` por `true` en `recalcular`, `DatoInvalido: El cobro pasa el valor aprobado de la obra`; quitar el tope de lo cobrado en `cambiarCondiciones` (`< obra.cobrado` por `< 0`), `expected function to throw an error, but it didn't` | sí |
+| en una obra Terminada todavía se anula un cobro mal digitado | pasó de entrada (la tabla `VALE_EN` de 002a ya lo permitía); rota a mano: quitar `'Terminada'` de `anular un cobro de`, falló 1 | sí |
+| un cobro adicional queda pendiente y no cambia la plata | `expected [] to have a length of 1 but got +0` | sí |
+| aprobar el cobro adicional sube el valor aprobado y solo guarda fecha y hora | `expected { …(5) } to deeply equal { …(6) }` (antes `TypeError … reading 'id'` por la preparación; se implementó el registro y se repitió) | sí |
+| después de aprobar el adicional se puede cobrar hasta el valor nuevo | `DatoInvalido: El cobro pasa el valor aprobado de la obra` | sí |
+| rechazar el cobro adicional no cambia el valor aprobado | `expected { …(5) } to match object { estado: 'Rechazado', …(1) }` | sí |
+| un cobro adicional ya resuelto no se resuelve otra vez (4 filas) | `expected function to throw an error, but it didn't` | sí |
+| resolver el Pendiente con "si", 1, 0, null o undefined (5 filas) | `expected function to throw an error, but it didn't` | sí |
+| un cobro adicional que no existe o es de otra obra se rechaza | `expected function to throw an error, but it didn't` | sí |
+| dos adicionales aprobados suman, y aprobar uno tras rechazar otro funciona | `expected 48000000 to be 55500000` | sí |
+| un cobro adicional con datos inválidos se rechaza (13 filas) | `expected function to throw an error, but it didn't`; al implementar el registro, las 13 pasaron | sí |
+| el monto que justo cabe en el máximo seguro y un motivo de 200 letras se aceptan | pasó de entrada (el borde exacto lo cumple la comparación `>` escrita junto con la prueba de datos inválidos); no la rompí a mano, la mutación la cubre (sin sobrevivientes en la línea del tope) | sí |
+| aprobar un adicional que haría pasar el máximo seguro se rechaza | `expected 9007199254740000 to be 9007199254740900` | sí |
+| cambiar el valor base conserva los adicionales aprobados y no baja de lo cobrado | pasó de entrada (la suma de 002a ya conservaba la diferencia); rotas a mano: ignorar los adicionales (`0`), falló 2; restar en vez de sumar, falló 2 | sí |
+| se puede terminar con hitos sin marcar y con un adicional pendiente | pasó de entrada; rota a mano: `marcarTerminada` exige hitos listos y sin adicionales pendientes, falló 1 | sí |
+| en una obra Terminada todavía se registran cobros y se resuelven adicionales, pero no se abren adicionales nuevos | pasó de entrada; rotas a mano: quitar `'Terminada'` de `registrar un cobro de`, de `resolver un cobro adicional de`, o agregarlo a `registrar un cobro adicional de`, falló 1 o 2 cada una | sí |
+| nadie toca la plata de una obra ajena, ni con datos inválidos (6 operaciones, obra En curso y Terminada) | pasó de entrada (el dueño es parte de `buscar`); rotas a mano: quitar la comprobación del dueño, fallaron 14; registrar el cobro sin dueño, falló 2 | sí |
+| administrador inexistente o vacío recibe el mismo "no encontrado" (6 operaciones) | pasó de entrada; cubierta por las roturas anteriores del dueño | sí |
+| "no encontrado" gana a "transición inválida" en una obra ajena Terminada | pasó de entrada; cubierta por la prueba de obra ajena con `terminada = true`; rota a mano: adicional inexistente da `DatoInvalido`, falló 1 | sí |
+| cambiar el valor base no puede pasar el máximo seguro con los adicionales aprobados | `expected function to throw an error, but it didn't` | sí |
+
+Menores de 002a, pedidos por la revisión y la prueba:
+
+| Escenario | Rojo | Verde |
+| --- | --- | --- |
+| fecha de cobro con año 0050, 0000 o 0099 se rechaza (y el adicional con 0050) | rojo con el esqueleto (`expected function to throw an error, but it didn't`); al implementar, pasaron sin tocar `esFechaDeCalendario` (ya rechaza esos años). Rota a mano: quitar `enUtc.getUTCFullYear() === anio &&`, fallaron 4 (los 3 años del cobro y el 0050 del adicional); restaurado | sí |
+| fecha de cobro dada como arreglo `["2026-12-10"]` da dato inválido | rojo con el esqueleto; después pasó sin cambiar `validar.fecha`. Rota a mano: quitar `typeof valor !== 'string' \|\|`, falló 1; restaurado | sí |
+
+Recorrido (`tests/recorrido/seguimiento-obra-plata.test.ts`, 2 pruebas): pasaron de entrada al escribirse con el módulo ya hecho; rotas a mano: quitar el tope de cobro (falló el caso que falla) y que aprobar no sume (falló el camino principal); restauradas.
+
+**Escenarios cubiertos:** los 24 de 002c (cobros 8, adicionales 9, condiciones, terminación y permisos 7), con los esquemas en `it.each`. `plata.test.ts` tiene 68 pruebas contando cada fila.
+
+**Resultados (Node 24)**
+- `npm test -- src/obras`: 213 pruebas pasan (145 de 002a y 68 nuevas).
+- `npm run typecheck`: sin errores.
+- `npm test` (suite completa): 8 archivos, 294 pruebas pasan, 0 fallan.
+- Mutación (`npm run mutation -- --mutate "src/obras/*.ts,!src/obras/*.test.ts"`): total de `src/obras` 93,45 %. Por archivo: `errores.ts` 100 %, `fechas.ts` 100 %, `plata.ts` 100 %, `obras.ts` 91,07 %, `validar.ts` 96,71 %. Todos sobre 80 %. Sobreviven 29 mutantes + 2 sin cobertura: en su mayoría los textos de los mensajes de error nuevos de `obras.ts` (líneas 154-157, 177-181, 193-195, que las pruebas no comparan por su texto, solo por el tipo de error), `[]` de `adicionalesPendientes` inicial (línea 73) y las guardas `typeof datos !== 'object'` de `registrarCobro` y `registrarCobroAdicional`; en `validar.ts` los equivalentes de 002a (comprobaciones de día y mes redundantes, `typeof` previo de `monto` y teléfono) y el mensaje de `fechaHastaHoy`.
+
+**Desvíos del plan**
+- `reglas.ts` no se tocó: las filas de 002a ya decían lo que 002c necesitaba.
+- `plata.ts` solo trae `recalcular`; el resto de la lógica de plata quedó en `obras.ts` junto a las otras operaciones (una función más, no un módulo aparte).
+- Las pruebas de plata se escribieron por grupos de escenarios y no una a una; cada grupo se vio fallar por afirmación antes del código.
+- Los cuatro campos que `obrasDe` suma son `cobros`, `cobrosAdicionales`, `cobrado`, `porCobrar` y `adicionalesPendientes` (cinco, con la lista).
+- No se tocó nada de colores ni `reglas.ts`; el traslape con 002b es `obras.ts` y `tipos.ts` (líneas aditivas).
+
 ## Revisión
 
 ### 002a

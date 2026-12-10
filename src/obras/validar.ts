@@ -61,6 +61,13 @@ export function fechaDesdeHoy(valor: unknown, campo: string, ahora: Date): strin
   return ok;
 }
 
+/** Fecha de calendario que no es posterior a hoy en Cali; hoy sí se acepta. */
+export function fechaHastaHoy(valor: unknown, campo: string, ahora: Date): string {
+  const ok = fecha(valor, campo);
+  if (ok > hoyEnCali(ahora)) throw new DatoInvalido(`La fecha de ${campo} es posterior a hoy`);
+  return ok;
+}
+
 export function proveedor(valor: Proveedor): Proveedor {
   const telefono = typeof valor?.telefono === 'string' ? normalizarTelefono(valor.telefono) : undefined;
   if (!telefono) throw new DatoInvalido('El teléfono del proveedor no es válido');

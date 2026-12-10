@@ -7,8 +7,8 @@ export class NoEncontrado extends Error {
 }
 
 export class TransicionInvalida extends Error {
-  constructor(public readonly estado: string, operacion: string) {
-    super(`No se puede ${operacion} una obra en estado ${estado}`);
+  constructor(public readonly estado: string, operacion: string, sobre = 'una obra') {
+    super(`No se puede ${operacion} ${sobre} en estado ${estado}`);
     this.name = 'TransicionInvalida';
   }
 }

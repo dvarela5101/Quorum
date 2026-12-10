@@ -1,6 +1,7 @@
 import type { Reloj } from '../reloj.js';
 import { DatoInvalido, NoEncontrado, TransicionInvalida } from './errores.js';
 import { VALE_EN } from './reglas.js';
+import { recalcular } from './plata.js';
 import * as validar from './validar.js';
 import type { CambioDeCondicion, Conjunto, DatosObra, Hito, Obra } from './tipos.js';
 
@@ -65,6 +66,11 @@ export function crearObras({ reloj, conjuntos: recibidos }: Configuracion) {
         creadaEn: reloj.ahora(),
         historial: [],
         hitos: [],
+        cobros: [],
+        cobrosAdicionales: [],
+        cobrado: 0,
+        porCobrar: valorBase,
+        adicionalesPendientes: [],
       };
       obras.push(obra);
       return copia(obra);
@@ -75,6 +81,9 @@ export function crearObras({ reloj, conjuntos: recibidos }: Configuracion) {
       const cuando = reloj.ahora();
       const nuevaEntrega = cambios.fechaEntrega === undefined ? undefined : validar.fechaDesdeHoy(cambios.fechaEntrega, 'entrega', cuando);
       const nuevaBase = cambios.valorBase === undefined ? undefined : validar.monto(cambios.valorBase, 'el valor base');
+      const nuevoAprobado = nuevaBase === undefined ? undefined : nuevaBase + (obra.valorAprobado - obra.valorBase);
+      if (nuevoAprobado !== undefined && nuevoAprobado > Number.MAX_SAFE_INTEGER) throw new DatoInvalido('El valor aprobado sería demasiado grande');
+      if (nuevoAprobado !== undefined && nuevoAprobado < obra.cobrado) throw new DatoInvalido('El valor aprobado no puede quedar por debajo de lo ya cobrado');
       const nuevos: CambioDeCondicion[] = [];
       if (nuevaEntrega !== undefined) {
         nuevos.push({ campo: 'fechaEntrega', antes: obra.fechaEntrega, despues: nuevaEntrega, cuando });
@@ -82,9 +91,10 @@ export function crearObras({ reloj, conjuntos: recibidos }: Configuracion) {
       }
       if (nuevaBase !== undefined) {
         nuevos.push({ campo: 'valorBase', antes: obra.valorBase, despues: nuevaBase, cuando });
-        // Los adicionales aprobados (002c) se conservan: solo se mueve la base.
-        obra.valorAprobado = nuevaBase + (obra.valorAprobado - obra.valorBase);
+        // Los adicionales aprobados se conservan: solo se mueve la base.
+        obra.valorAprobado = nuevoAprobado!;
         obra.valorBase = nuevaBase;
+        recalcular(obra);
       }
       obra.historial.push(...nuevos);
       return copia(obra);
@@ -136,6 +146,58 @@ export function crearObras({ reloj, conjuntos: recibidos }: Configuracion) {
       const obra = paraOperar(administradorId, obraId, 'marcar terminada');
       obra.estado = 'Terminada';
       obra.terminadaEn = reloj.ahora();
+      return copia(obra);
+    },
+
+    registrarCobro(administradorId: string, obraId: string, datos: { monto: number; fecha: string }): Obra {
+      const obra = paraOperar(administradorId, obraId, 'registrar un cobro de');
+      if (typeof datos !== 'object' || datos === null) throw new DatoInvalido('Faltan los datos del cobro');
+      const monto = validar.monto(datos.monto, 'el monto del cobro');
+      const fecha = validar.fechaHastaHoy(datos.fecha, 'el cobro', reloj.ahora());
+      if (obra.cobrado + monto > obra.valorAprobado) throw new DatoInvalido('El cobro pasa el valor aprobado de la obra');
+      obra.cobros.push({ id: crypto.randomUUID(), monto, fecha, estado: 'Registrado' });
+      recalcular(obra);
+      return copia(obra);
+    },
+
+    anularCobro(administradorId: string, obraId: string, cobroId: string): Obra {
+      const obra = buscar(administradorId, obraId);
+      const cobro = obra.cobros.find((c) => c.id === cobroId);
+      if (!cobro) throw new NoEncontrado();
+      exigirEstado(obra, 'anular un cobro de');
+      if (cobro.estado === 'Anulado') throw new TransicionInvalida(cobro.estado, 'anular', 'un cobro');
+      cobro.estado = 'Anulado';
+      cobro.anuladoEn = reloj.ahora();
+      recalcular(obra);
+      return copia(obra);
+    },
+
+    registrarCobroAdicional(administradorId: string, obraId: string, datos: { monto: number; fecha: string; motivo: string }): Obra {
+      const obra = paraOperar(administradorId, obraId, 'registrar un cobro adicional de');
+      if (typeof datos !== 'object' || datos === null) throw new DatoInvalido('Faltan los datos del cobro adicional');
+      const monto = validar.monto(datos.monto, 'el monto del cobro adicional');
+      const motivo = validar.texto(datos.motivo, 'el motivo del cobro adicional');
+      const fecha = validar.fechaHastaHoy(datos.fecha, 'el cobro adicional', reloj.ahora());
+      if (obra.valorAprobado + monto > Number.MAX_SAFE_INTEGER) throw new DatoInvalido('El cobro adicional es demasiado grande');
+      obra.cobrosAdicionales.push({ id: crypto.randomUUID(), monto, fecha, motivo, estado: 'Pendiente' });
+      recalcular(obra);
+      return copia(obra);
+    },
+
+    resolverCobroAdicional(administradorId: string, obraId: string, cobroAdicionalId: string, aprobado: boolean): Obra {
+      const obra = buscar(administradorId, obraId);
+      const adicional = obra.cobrosAdicionales.find((a) => a.id === cobroAdicionalId);
+      if (!adicional) throw new NoEncontrado();
+      exigirEstado(obra, 'resolver un cobro adicional de');
+      if (adicional.estado !== 'Pendiente') throw new TransicionInvalida(adicional.estado, 'resolver', 'un cobro adicional');
+      if (typeof aprobado !== 'boolean') throw new DatoInvalido('La respuesta debe ser aprobar o rechazar');
+      if (aprobado) {
+        if (obra.valorAprobado + adicional.monto > Number.MAX_SAFE_INTEGER) throw new DatoInvalido('El valor aprobado sería demasiado grande');
+        obra.valorAprobado += adicional.monto;
+      }
+      adicional.estado = aprobado ? 'Aprobado' : 'Rechazado';
+      adicional.resueltoEn = reloj.ahora();
+      recalcular(obra);
       return copia(obra);
     },
 
