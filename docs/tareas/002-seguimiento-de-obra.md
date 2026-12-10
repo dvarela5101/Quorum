@@ -2,7 +2,7 @@
 
 Issue: sin issue
 Toca plata o permisos: sí (plata: valor aprobado, lo cobrado y cobros adicionales; permisos: solo el administrador o su asistente marca hitos y aprueba cobros, y cada conjunto es de un solo administrador, ADR 0001)
-Estado: 002a probada (002b y 002c pendientes)
+Estado: probada (002a, 002b, 002c y unión)
 
 ## Pedido
 
@@ -1021,6 +1021,16 @@ Bloqueantes: ninguno. Verificados: tope exacto de cobro se acepta y un peso más
 
 Menores: cobro con fecha anterior a la creación de la obra se acepta (supuesto ya decidido en el ciclo 2); un doble toque registra dos cobros idénticos (se corrige anulando; tema de la interfaz futura); 29 mutantes sobrevivientes, la mayoría textos de mensajes de error, revisar que el `EqualityOperator` sobreviviente no sea un borde de monto; el borde exacto del adicional en el máximo seguro solo lo respalda la mutación.
 
+### Unión de 002b y 002c
+
+#### Revisión de la unión (2026-12-10, agente `revisor` en Sonnet con contexto limpio, resumen fiel)
+
+Resultado: aprobada. Commit bf03ac0. 307 pruebas pasan, typecheck limpio, mutación de `src/obras` 93,86 % (`obras.ts` 91,25 %, `plata.ts` 100 %, todos los archivos sobre 80 %).
+
+Bloqueantes: ninguno. `obrasDe` trae plata y colores sin pisarse; la tabla `VALE_EN` conserva las reglas de Terminada de las dos partes; todas las operaciones de plata pasan por el dueño del conjunto y "no encontrado" va antes que el estado; las reglas de plata siguen intactas; el único cambio en pruebas viejas es `plata.test.ts:199` a `toMatchObject`.
+
+Menores: falta una prueba de obra Terminada con plata vista por `obrasDe` (debe traer `cobrado` y `porCobrar` sin `color`; el código ya lo hace); 24 sobrevivientes en `obras.ts` y 5 en `validar.ts`, la mayoría mensajes de error; `adicionalesPendientes` y `porCobrar` se guardan y se recalculan en cada operación, calcularlos al leer evitaría desincronizarlos.
+
 ## Prueba
 
 ### 002a
@@ -1043,7 +1053,38 @@ Estado de la ficha: 002a probada.
 
 ### 002b
 
+Resultado: en verde (2026-12-10, probador, Node 24.24.0, sobre la rama 002-seguimiento-de-obra ya unida; sin instalar nada ni hacer commit). La corrida de la suite y de mutación es una sola para 002b y 002c, ver "Unión".
+
+Suite (completa): 307 pruebas, 307 pasan, 0 fallan (11 archivos). `npm run typecheck`: sin errores.
+Extremo a extremo: `tests/recorrido/seguimiento-obra-colores.test.ts` (parte de las 9 pruebas de los 5 archivos de recorrido, todas pasan). Sin pantallas ni servidor: sin auditoría de accesibilidad ni Playwright.
+Mutación de `colores.ts`: 97,44 % (38 muertos, 1 sobreviviente). Sobreviviente `colores.ts:11:21`, en la condición `h.fechaMeta !== undefined` del hito atrasado: equivalente, sin fecha meta `hoy > undefined` da falso de todos modos.
+Fallas para el implementador: ninguna.
+
+Estado: 002b probada.
+
 ### 002c
+
+Resultado: en verde (misma corrida que 002b, ver "Unión").
+
+Suite: 307 pruebas, 307 pasan, 0 fallan. Typecheck limpio.
+Extremo a extremo: `seguimiento-obra-plata.test.ts` pasa (en las 9 pruebas de recorrido).
+Mutación: `plata.ts` 100,00 % (16 muertos, 0 sobrevivientes); `obras.ts` 91,25 % (271 muertos, 24 sobrevivientes, 2 sin cobertura), donde vive la lógica de cobros y adicionales; `validar.ts` 96,71 % (147 muertos, 5 sobrevivientes); `tipos.ts` 100 %. Ya no sobrevive `obras.ts:86` de la 002a ni los de `validar.ts:27` (el año 0050 y la fecha como arreglo ahora están en `plata.test.ts:47-50` y `:253`). Los 24 de `obras.ts` están en las líneas 75, 86-88, 156-159, 179-183, 195-197, casi todos mensajes de error y comparaciones de los dos bloques gemelos de 156 y 179; los de la revisión ya los habían anotado como menores. No bajan ningún archivo de 80 %.
+Fallas para el implementador: ninguna. Sugerido (no bloquea): la prueba de obra Terminada con plata en `obrasDe`, y probar los mensajes de error de `obras.ts:156-183`.
+
+Estado: 002c probada.
+
+### Unión
+
+Resultado: en verde (una sola corrida cubre 002b y 002c juntas, sobre HEAD bf03ac0 con solo esta ficha modificada).
+
+Suite: 307 pruebas, 307 pasan, 0 fallan (11 archivos). `npm run typecheck`: sin errores.
+Recorridos: `npm test -- tests/recorrido`: 5 archivos, 9 pruebas, 9 pasan (`ciclo-tarea-operativa`, `seguimiento-obra`, `seguimiento-obra-colores`, `seguimiento-obra-plata`, `seguimiento-obra-plata-y-colores`). El último cubre los dos módulos unidos.
+Mutación oficial `npm run mutation`: total 93,72 % (776 muertos, 50 sobrevivientes, 2 sin cobertura), exit 0, umbral 80 superado. Repetida con `--mutate 'src/obras/*.ts,!src/obras/*.test.ts'` (ya estaba en la configuración): mismos números. Por archivo de `src/obras`: `colores.ts` 97,44 %, `errores.ts` 100 %, `fechas.ts` 100 %, `obras.ts` 91,25 %, `plata.ts` 100 %, `tipos.ts` 100 %, `validar.ts` 96,71 %. Todos sobre 80 %. De paso (no son de la tarea): `fechas-bogota.ts` 84,62 %, `tareas-operativas.ts` 95,10 %, `telefono.ts` 97,78 %, `validar.ts` de tareas-operativas 82,61 %, `zona.ts` 88,89 %.
+Piso de calidad (diff de la 002a cerrada, 736fe70, a HEAD, en `src`, `tests` y configuración): sin `.skip`, `.only`, `.todo`, `xit`, `ts-ignore`, `ts-expect-error`, `eslint-disable`, `istanbul`, `Stryker disable` ni `as any` agregados; `stryker.config.json`, `vitest.config.ts` y `package.json` sin cambios (`break` sigue en 80). Ninguna prueba borrada. Cinco asserts de `obras.test.ts` pasaron de `toEqual` a `toMatchObject` sobre `obrasDe`: es lo que exige el plan (la obra nunca se compara entera para que 002b y 002c agreguen campos); cada uno sigue comparando todo lo que antes comparaba.
+Accesibilidad: no aplica, la tarea no tiene pantallas.
+Fallas para el implementador: ninguna.
+
+Estado de la ficha: 002a, 002b, 002c y unión probadas.
 
 ## Cierre
 
@@ -1053,4 +1094,16 @@ Estado de la ficha: 002a probada.
 
 ### 002b
 
+2026-12-10: 002b cerrada. Revisión aprobada en la primera vuelta; probada junto con la unión.
+
 ### 002c
+
+2026-12-10: 002c cerrada. Revisión aprobada en la primera vuelta; probada junto con la unión. Cubre también los dos menores pendientes de 002a (año 0000-0099 y fecha como arreglo).
+
+### Ficha 002 completa
+
+2026-12-10: la ficha 002 queda cerrada. Suite completa 307 pruebas en verde, typecheck limpio, 9 recorridos en verde, mutación oficial 93,72 % y mutación de `src/obras` 93,86 %, con todos los archivos sobre 80 % (el más bajo `obras.ts`, 91,25 %). 002b y 002c se implementaron en paralelo en árboles de trabajo separados y se unieron con un solo choque, en `obrasDe`.
+
+Desvío del ciclo: la revisión en sesión aparte (`claude -p --agent revisor`) no pudo correr en el contenedor en la nube porque Claude Code no tiene sesión iniciada dentro de él. Todas las revisiones las hizo el subagente `revisor`, con contexto limpio. Si se quiere la revisión aparte, hay que correrla en una máquina con Claude Code con la sesión iniciada.
+
+Pendientes que no bloquean: probar una obra Terminada con plata vista por `obrasDe`; probar los mensajes de error de los cobros y adicionales en `obras.ts`; considerar calcular `porCobrar` y `adicionalesPendientes` al leer; evitar cobros duplicados por doble toque cuando haya interfaz. Términos para `GLOSSARY.md`: Valor aprobado, Cobrado, Cobro adicional, Cobro anulado.
