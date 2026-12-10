@@ -942,6 +942,14 @@ Menores:
 
 ### 002c
 
+#### Primera vuelta (2026-12-10, agente `revisor` en Sonnet con contexto limpio, resumen fiel)
+
+Resultado: aprobada. Commit 60894a5. 294 pruebas pasan, typecheck limpio, mutación de `src/obras` 93,45 % (`plata.ts` 100 %, `validar.ts` 96,71 %, `obras.ts` 91,07 %).
+
+Bloqueantes: ninguno. Verificados: tope exacto de cobro se acepta y un peso más se rechaza; máximo seguro validado al registrar y al aprobar adicionales y en `cambiarCondiciones`; los anulados no cuentan; bajar la base por debajo de lo cobrado se rechaza; aprobar un adicional solo sube el valor aprobado y guarda `resueltoEn`; `aprobado` exige booleano; Terminada acepta cobros, anulaciones y resolver adicionales, no adicionales nuevos ni cambios de condiciones; "no encontrado" > "transición inválida" > "dato inválido"; todas las operaciones pasan por el dueño del conjunto; borde 23:00 en Cali probado; doble anulación conserva `anuladoEn`; copias con `structuredClone`.
+
+Menores: cobro con fecha anterior a la creación de la obra se acepta (supuesto ya decidido en el ciclo 2); un doble toque registra dos cobros idénticos (se corrige anulando; tema de la interfaz futura); 29 mutantes sobrevivientes, la mayoría textos de mensajes de error, revisar que el `EqualityOperator` sobreviviente no sea un borde de monto; el borde exacto del adicional en el máximo seguro solo lo respalda la mutación.
+
 ## Prueba
 
 ### 002a
