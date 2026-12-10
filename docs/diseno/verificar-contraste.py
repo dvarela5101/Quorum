@@ -12,6 +12,7 @@ bloques={'Oscuro':src.split('[data-tema')[0],'Claro':src.split('[data-tema="clar
 pares=[('texto','fondo',4.5),('texto','superficie',4.5),('texto','superficie-2',4.5),
 ('texto-2','fondo',4.5),('texto-2','superficie',4.5),('texto-2','superficie-2',4.5),
 ('enlace','superficie',4.5),('enlace','fondo',4.5),('sobre-primario','primario',4.5),('sobre-primario','primario-hover',4.5),
+('texto','menu',4.5),('texto-2','menu',4.5),('enlace-hover','superficie',4.5),('enlace','superficie-2',4.5),
 ('acento','superficie',3.0),
 ('rojo','superficie',4.5),('rojo','rojo-fondo',4.5),('amarillo','superficie',4.5),('amarillo','amarillo-fondo',4.5),
 ('verde','superficie',4.5),('verde','verde-fondo',4.5),

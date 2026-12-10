@@ -60,6 +60,23 @@
    "title": "Solicitudes de residentes",
    "expand": "fill",
    "is_interactive": true
+  },
+  "CelularClaro.dc.html": {
+   "x": 2490,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Inicio en el celular, tema claro",
+   "is_interactive": true
+  },
+  "InicioClaro.dc.html": {
+   "x": 3040,
+   "y": 1360,
+   "w": 1440,
+   "h": 1180,
+   "title": "Inicio del administrador, tema claro",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
@@ -68,14 +85,16 @@
   "Inicio.dc.html",
   "Obras.dc.html",
   "Tareas.dc.html",
-  "Solicitudes.dc.html"
+  "Solicitudes.dc.html",
+  "CelularClaro.dc.html",
+  "InicioClaro.dc.html"
  ],
  "notes": {
   "nota1": {
    "x": 1990,
    "y": 0,
    "w": 420,
-   "text": "Propuesta 2026-12-10. Tema oscuro azul noche por defecto, tema claro opcional. Los colores salen de tokens.css (21 pares verificados AA). Rojo, amarillo y verde siempre con palabra e ícono. Datos de ejemplo.",
+   "text": "Propuesta 2026-12-10, ajustada tras la revisión. El tema sigue la preferencia del sistema; cada pantalla tiene el ajuste Tema (sistema, oscuro, claro). Los colores salen de tokens.css (25 pares verificados AA). Rojo, amarillo y verde solo en la etiqueta, con palabra e ícono; bordes y barras neutros. Cero normal en textos, con raya solo en montos. Datos de ejemplo.",
    "size": "m",
    "fill": "blue"
   }
