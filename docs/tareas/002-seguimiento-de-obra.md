@@ -919,6 +919,14 @@ Menores:
 
 ### 002b
 
+#### Primera vuelta (2026-12-10, agente `revisor` en Sonnet con contexto limpio, resumen fiel)
+
+Resultado: aprobada. Commit e4d0b30. 236 pruebas pasan, typecheck limpio, mutación de `src/obras` 97,61 % (`colores.ts` 97,44 %, `obras.ts` 99,43 %); solo sobrevive el mutante equivalente de `colores.ts:11`.
+
+Bloqueantes: ninguno. Los 10 escenarios están implementados; el "hoy" de Cali no depende de la zona del servidor; el rojo gana al amarillo con la entrega primero; Terminada no tiene color; un hito sin fecha o listo no atrasa.
+
+Menores: la línea de Terminada en `colorDe` solo se vio fallar contra el esqueleto; cinco afirmaciones de `obras.test.ts` pasaron a `toMatchObject` (coherente con el plan); `color` queda ausente cuando no hay atraso; no hay prueba directa del borde 23:00 en Cali para colores (sí 23:59 y 00:00).
+
 ### 002c
 
 ## Prueba
