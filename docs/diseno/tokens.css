@@ -1,18 +1,42 @@
 /*
-  Quorum · tokens de diseño (propuesta, 2026-12-10)
+  Quorum · tokens de diseño (propuesta, 2026-12-10; ajustada el mismo día tras la revisión)
   Única fuente de colores, letra y espacios. Ninguna pantalla usa un color suelto.
-  Tema oscuro por defecto (azul noche, para jornadas largas) y tema claro opcional:
-  <html data-tema="claro">. Cada par texto/fondo está verificado con contraste AA
-  (ver contraste.md).
+  Tema: sigue la preferencia del sistema (claro u oscuro). La persona puede fijarlo con
+  <html data-tema="claro"> o <html data-tema="oscuro">, y la elección se guarda por persona.
+  Cada par texto/fondo está verificado con contraste AA (ver contraste.md).
+
+  Regla de color de estado: rojo, amarillo y verde van SOLO en la etiqueta del estado
+  (palabra + ícono). Bordes, barras y fondos de tarjeta siempre neutros, para no cansar
+  la vista en jornadas largas.
+
+  Cifras: Atkinson Hyperlegible Next trae el cero con raya (Ø) y no tiene alternativa.
+  En textos las cifras salen de Public Sans (cero normal) con unicode-range; el cero con
+  raya queda solo en montos y números de seguimiento, con --q-fuente-cifras.
 */
+
+@font-face {
+  font-family: "Quorum Digitos";
+  src: url("/fuentes/public-sans-digitos-400.woff2") format("woff2");
+  font-weight: 400;
+  unicode-range: U+0030-0039;
+}
+@font-face {
+  font-family: "Quorum Digitos";
+  src: url("/fuentes/public-sans-digitos-700.woff2") format("woff2");
+  font-weight: 700;
+  unicode-range: U+0030-0039;
+}
 
 :root {
   /* ---------- Fondos (azul noche, nunca negro puro) ---------- */
   --q-fondo: #0B1626;            /* fondo de la página */
   --q-superficie: #13233A;       /* tarjetas */
-  --q-superficie-2: #1B2F4B;     /* tarjeta elevada, menú activo, filas al pasar */
-  --q-borde: #2C4566;            /* separadores decorativos */
+  --q-superficie-2: #1B2F4B;     /* tarjeta elevada, menú activo, hitos, filas al pasar */
+  --q-menu: #0E1B2E;             /* menú lateral y menú inferior */
+  --q-borde: #2C4566;            /* bordes de tarjeta y separadores */
   --q-borde-control: #647FA3;    /* borde de campos y casillas (3:1 mínimo) */
+  --q-foto: #2A4466;             /* espacio de foto mientras carga */
+  --q-foto-2: #24395A;
 
   /* ---------- Texto (gris azulado, no blanco puro: menos destello) ---------- */
   --q-texto: #DCE5F0;
@@ -23,10 +47,11 @@
   --q-primario-hover: #2A5DB5;
   --q-sobre-primario: #FFFFFF;   /* texto del botón principal (5,7:1) */
   --q-enlace: #7FB2FF;           /* enlaces y botones secundarios */
+  --q-enlace-hover: #A9CBFF;
   --q-acento: #3FD0C0;           /* turquesa de marca, decorativo y texto grande */
   --q-foco: #FFFFFF;             /* anillo de foco de 3 px */
 
-  /* ---------- Estados (regla: siempre con palabra e ícono) ---------- */
+  /* ---------- Estados (solo en etiquetas, siempre con palabra e ícono) ---------- */
   --q-rojo: #FF8A80;             /* vencido o urgente */
   --q-rojo-fondo: #3B1D25;
   --q-amarillo: #F6C744;         /* vence esta semana / hito atrasado */
@@ -35,9 +60,9 @@
   --q-verde-fondo: #143326;
 
   /* ---------- Letra ---------- */
-  --q-fuente: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
-  --q-fuente-cifras: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
-  --q-letra-sm: 1rem;            /* 16 px: solo fechas y notas al pie */
+  --q-fuente: "Quorum Digitos", "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --q-fuente-cifras: "Atkinson Hyperlegible Mono", ui-monospace, monospace; /* montos: cero con raya */
+  --q-letra-sm: 1rem;            /* 16 px: solo fechas y notas al pie, nunca menos */
   --q-letra-base: 1.125rem;      /* 18 px: mínimo de la regla 3 */
   --q-letra-md: 1.25rem;         /* 20 px: títulos de tarjeta */
   --q-letra-lg: 1.5rem;          /* 24 px: título de sección */
@@ -62,20 +87,55 @@
   --q-sombra: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 6px 20px rgba(0, 0, 0, 0.28);
   --q-ancho-texto: 68ch;
   --q-transicion: 160ms ease-out;
+  color-scheme: dark;
 }
 
+/* CLARO: se repite en los dos bloques para que funcione por preferencia o por elección. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema="oscuro"]) {
+    --q-fondo: #F3F6FA;
+    --q-superficie: #FFFFFF;
+    --q-superficie-2: #E8EEF6;
+    --q-menu: #FFFFFF;
+    --q-borde: #D5DEEA;
+    --q-borde-control: #6B7C93;
+    --q-foto: #D5DEEA;
+    --q-foto-2: #C3D0E0;
+    --q-texto: #14233A;
+    --q-texto-2: #48596F;
+    --q-primario: #2F64BE;
+    --q-primario-hover: #2A5DB5;
+    --q-sobre-primario: #FFFFFF;
+    --q-enlace: #2557AA;
+    --q-enlace-hover: #1B4385;
+    --q-acento: #0E7C72;
+    --q-foco: #14233A;
+    --q-rojo: #B3261E;
+    --q-rojo-fondo: #FCE8E6;
+    --q-amarillo: #7A5600;
+    --q-amarillo-fondo: #FFF4D1;
+    --q-verde: #1C6B44;
+    --q-verde-fondo: #E2F5EA;
+    --q-sombra: 0 1px 2px rgba(20, 35, 58, 0.08), 0 4px 14px rgba(20, 35, 58, 0.06);
+    color-scheme: light;
+  }
+}
 [data-tema="claro"] {
   --q-fondo: #F3F6FA;
   --q-superficie: #FFFFFF;
   --q-superficie-2: #E8EEF6;
+  --q-menu: #FFFFFF;
   --q-borde: #D5DEEA;
   --q-borde-control: #6B7C93;
+  --q-foto: #D5DEEA;
+  --q-foto-2: #C3D0E0;
   --q-texto: #14233A;
   --q-texto-2: #48596F;
   --q-primario: #2F64BE;
   --q-primario-hover: #2A5DB5;
   --q-sobre-primario: #FFFFFF;
   --q-enlace: #2557AA;
+  --q-enlace-hover: #1B4385;
   --q-acento: #0E7C72;
   --q-foco: #14233A;
   --q-rojo: #B3261E;
@@ -85,6 +145,7 @@
   --q-verde: #1C6B44;
   --q-verde-fondo: #E2F5EA;
   --q-sombra: 0 1px 2px rgba(20, 35, 58, 0.08), 0 4px 14px rgba(20, 35, 58, 0.06);
+  color-scheme: light;
 }
 
 @media (prefers-reduced-motion: reduce) {
