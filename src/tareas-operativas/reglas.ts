@@ -14,3 +14,5 @@ export const VALE_DESDE = {
 export const HORAS_SIN_RESPUESTA = 24;
 export const HORAS_AVISO_AL_ADMINISTRADOR = 24;
 export const HORAS_PARA_CERRAR = 48;
+/** Horas corridas desde un "no quedó bien" sin fecha nueva hasta el recordatorio al administrador, regla 8. */
+export const HORAS_PARA_RECORDAR_UN_NO = 72;

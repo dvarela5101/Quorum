@@ -55,6 +55,12 @@ export interface Tarea {
   noTrasElCierre: NoTrasElCierre[];
 }
 
+/** Lo que llega con la respuesta de un residente: su texto y, si no reportó, su nombre. */
+export interface ExtraDeRespuesta {
+  comentario?: string;
+  nombre?: string;
+}
+
 export interface LineaDePregunta {
   telefono: string;
   nombre?: string;

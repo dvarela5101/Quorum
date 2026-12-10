@@ -1,11 +1,11 @@
 import type { Reloj } from '../reloj.js';
 import { ConfiguracionInvalida, DatoInvalido, NoEncontrado, TransicionInvalida } from './errores.js';
 import { esFechaDeCalendario, finDelDia, hoyEnCali, sumarHoras } from './fechas-bogota.js';
-import { HORAS_AVISO_AL_ADMINISTRADOR, HORAS_PARA_CERRAR, HORAS_SIN_RESPUESTA, VALE_DESDE } from './reglas.js';
+import { HORAS_AVISO_AL_ADMINISTRADOR, HORAS_PARA_CERRAR, HORAS_PARA_RECORDAR_UN_NO, HORAS_SIN_RESPUESTA, VALE_DESDE } from './reglas.js';
 import { normalizarTelefono } from './telefono.js';
 import { normalizarZona } from './zona.js';
 import * as validar from './validar.js';
-import type { AvisoAdministrador, AvisoPlazo, Conjunto, Contacto, GrupoDePlazos, MensajePorEnviar, ProveedorFijo, Recordatorio, ReporteEntrante, Tarea } from './tipos.js';
+import type { AvisoAdministrador, AvisoPlazo, Conjunto, Contacto, ExtraDeRespuesta, RespuestaDeLaRonda, GrupoDePlazos, MensajePorEnviar, ProveedorFijo, Recordatorio, ReporteEntrante, Tarea } from './tipos.js';
 
 /** Lo que la tarea guarda para los plazos y nunca sale en las copias. `plazo` ausente es la marca de "nada pendiente". */
 interface Plazo {
@@ -14,7 +14,14 @@ interface Plazo {
   recordatorioSalioEn?: number;
   avisoSalio?: boolean;
 }
+/** Recordatorio de 3 días tras un "no quedó bien": aparte de `plazo`, porque reasignar vacía `plazo` y el recordatorio sigue. */
+interface AvisoDelNo {
+  venceEn: number;
+  nombre: string;
+  salio: boolean;
+}
 interface TareaInterna extends Tarea {
+  avisoNo?: AvisoDelNo;
   plazo?: Plazo;
   hechaEn?: number;
   cierreSinInformar?: boolean;
@@ -64,8 +71,9 @@ export function crearTareasOperativas(configuracion: Configuracion) {
   const vencido = (tarea: TareaInterna) => tarea.plazo !== undefined && ahora() >= tarea.plazo.venceEn;
   /** Copia pública: el rojo por plazo se calcula con el reloj, y los campos internos no salen. */
   const copia = (tarea: TareaInterna): Tarea => {
-    const { plazo, hechaEn, cierreSinInformar, ...publica } = tarea;
-    return structuredClone({ ...publica, motivosRojo: [...tarea.motivosRojo, ...(vencido(tarea) ? [plazo!.tipo] : [])] });
+    const { plazo, hechaEn, cierreSinInformar, avisoNo, ...publica } = tarea;
+    const residenteEsperaRespuesta = tarea.tambienPreguntaron.some((l) => l.esperaDesde !== undefined);
+    return structuredClone({ ...publica, residenteEsperaRespuesta, motivosRojo: [...tarea.motivosRojo, ...(vencido(tarea) ? [plazo!.tipo] : [])] });
   };
   /** Estado efectivo: una Hecha con 48 horas cumplidas ya es Cerrada, aunque nadie haya revisado plazos. */
   function alDia() {
@@ -87,21 +95,23 @@ export function crearTareasOperativas(configuracion: Configuracion) {
     return tarea;
   }
 
-  function aviso(tarea: Tarea, quien: Contacto, queHacer: string): AvisoAdministrador {
+  function aviso(tarea: Tarea, quien: Contacto, queHacer: string, comentario?: string): AvisoAdministrador {
+    const escribio = comentario ? ` Escribió: "${comentario}".` : '';
     return {
       administradorId: conjuntoDe(tarea).administradorId,
       tareaId: tarea.id,
       telefono: quien.telefono,
-      texto: `${quien.nombre} dice que no quedó bien el arreglo: ${elDano(tarea)}. ${queHacer}`,
+      texto: `${quien.nombre} dice que no quedó bien el arreglo: ${elDano(tarea)}.${escribio} ${queHacer}`,
     };
   }
 
   /** Vuelve con el mismo proveedor, sin fecha y en rojo: el caso lo toma el administrador. */
-  function noQuedoBien(tarea: Tarea, quien: Contacto): AvisoAdministrador {
+  function noQuedoBien(tarea: TareaInterna, quien: Contacto, comentario?: string): AvisoAdministrador {
     tarea.estado = 'Asignada';
     delete tarea.fechaVisita;
     tarea.motivosRojo = ['no quedó bien'];
-    return aviso(tarea, quien, `Hable con ${tarea.proveedor!.nombre} y registre una fecha nueva.`);
+    tarea.avisoNo = { venceEn: sumarHoras(ahora(), HORAS_PARA_RECORDAR_UN_NO), nombre: quien.nombre, salio: false };
+    return aviso(tarea, quien, `Hable con ${tarea.proveedor!.nombre} y registre una fecha nueva.`, comentario);
   }
 
   function recordatorio(tarea: TareaInterna, tipo: Recordatorio['tipo']): Recordatorio {
@@ -152,7 +162,7 @@ export function crearTareasOperativas(configuracion: Configuracion) {
       if (abierta) {
         abierta.reportes.push(reporte);
         if (abierta.estado === 'Hecha') {
-          const avisoNo = noQuedoBien(abierta, reporte.reportante);
+          const avisoNo = noQuedoBien(abierta, reporte.reportante, reporte.descripcion);
           return { tarea: copia(abierta), esNueva: false, aviso: avisoNo };
         }
         return { tarea: copia(abierta), esNueva: false };
@@ -203,6 +213,7 @@ export function crearTareasOperativas(configuracion: Configuracion) {
       tarea.estado = 'Programada';
       // Registrar una fecha quita todos los motivos y abre el plazo de la visita.
       tarea.motivosRojo = [];
+      delete tarea.avisoNo;
       tarea.plazo = { tipo: 'no llegó', venceEn: finDelDia(fechaVisita) };
       return copia(tarea);
     },
@@ -214,6 +225,7 @@ export function crearTareasOperativas(configuracion: Configuracion) {
       tarea.motivosRojo = [];
       tarea.plazo = undefined; // cancela con una marca todo lo pendiente, aunque un "no" devuelva la tarea
       tarea.hechaEn = ahora();
+      tarea.respuestasDeLaRonda = [];
       const unaPorTelefono = tarea.reportes.filter(
         (r, i) => tarea.reportes.findIndex((otro) => otro.reportante.telefono === r.reportante.telefono) === i,
       );
@@ -224,21 +236,61 @@ export function crearTareasOperativas(configuracion: Configuracion) {
       return { tarea: copia(tarea), preguntas };
     },
 
-    responderArreglo(conjuntoId: string, tareaId: string, telefono: string, quedoBien: boolean): { aviso?: AvisoAdministrador } {
+    responderArreglo(conjuntoId: string, tareaId: string, telefono: string, quedoBien: boolean, extra?: ExtraDeRespuesta): { aviso?: AvisoAdministrador } {
       alDia();
       const tarea = buscar(tareaId, (c) => c.id === conjuntoId);
       const normalizado = normalizarTelefono(telefono);
+      const comentario = extra?.comentario?.trim();
       const quien = tarea.reportes.find((r) => r.reportante.telefono === normalizado)?.reportante;
-      if (!quien) return {};
+      if (!quien) {
+        if (normalizado === undefined) return {};
+        const cuando = new Date(ahora()).toISOString();
+        let linea = tarea.tambienPreguntaron.find((l) => l.telefono === normalizado);
+        if (!linea) tarea.tambienPreguntaron.push((linea = { telefono: normalizado, veces: 0, ultimaVez: cuando }));
+        linea.veces += 1;
+        linea.ultimaVez = cuando;
+        linea.esperaDesde ??= cuando;
+        const nombre = extra?.nombre?.trim();
+        if (nombre) linea.nombre = nombre;
+        return {};
+      }
       if (tarea.estado === 'Cerrada' && !quedoBien) {
-        return { aviso: aviso(tarea, quien, 'La tarea ya estaba cerrada; revise si hay que llamar otra vez al proveedor.') };
+        const cuando = new Date(ahora()).toISOString();
+        const previa = tarea.noTrasElCierre.find((l) => l.telefono === quien.telefono);
+        if (previa) {
+          previa.veces += 1;
+          previa.ultimaVez = cuando;
+          return {};
+        }
+        tarea.noTrasElCierre.push({ telefono: quien.telefono, nombre: quien.nombre, veces: 1, ultimaVez: cuando });
+        return { aviso: aviso(tarea, quien, 'La tarea ya estaba cerrada; revise si hay que llamar otra vez al proveedor.', comentario) };
+      }
+      // Rojo por "no quedó bien" solo existe en Asignada: lo ponen noQuedoBien y lo quitan programar y marcarHecha.
+      if (tarea.motivosRojo.includes('no quedó bien')) {
+        const cuando = new Date(ahora()).toISOString();
+        const linea: RespuestaDeLaRonda = { telefono: quien.telefono, nombre: quien.nombre, quedoBien, cuando };
+        if (comentario) linea.comentario = comentario;
+        const i = tarea.respuestasDeLaRonda.findIndex((r) => r.telefono === quien.telefono);
+        if (i === -1) tarea.respuestasDeLaRonda.push(linea);
+        else tarea.respuestasDeLaRonda[i] = linea;
+        return {};
       }
       if (tarea.estado !== 'Hecha') return {};
       if (quedoBien) {
         tarea.estado = 'Cerrada';
         return {};
       }
-      return { aviso: noQuedoBien(tarea, quien) };
+      return { aviso: noQuedoBien(tarea, quien, comentario) };
+    },
+
+    yaLeRespondi(administradorId: string, tareaId: string, telefono: string): Tarea {
+      alDia();
+      const tarea = buscar(tareaId, (c) => c.administradorId === administradorId);
+      const normalizado = normalizarTelefono(telefono);
+      const linea = tarea.tambienPreguntaron.find((l) => l.telefono === normalizado);
+      if (!linea) throw new NoEncontrado();
+      delete linea.esperaDesde;
+      return copia(tarea);
     },
 
     revisarPlazos(): GrupoDePlazos[] {
@@ -253,6 +305,12 @@ export function crearTareasOperativas(configuracion: Configuracion) {
         if (tarea.cierreSinInformar) {
           tarea.cierreSinInformar = false;
           grupoDe(tarea).cierres.push({ tareaId: tarea.id, texto: `Se cerró sola porque nadie dijo que no quedó bien en 48 horas: ${elDano(tarea)}.` });
+        }
+        const no = tarea.avisoNo;
+        if (no && !no.salio && tarea.estado === 'Asignada' && ahora() >= no.venceEn) {
+          no.salio = true;
+          const texto = `${elDano(tarea)} sigue sin fecha de visita desde que ${no.nombre} dijo que no quedó bien. Registre una fecha con ${tarea.proveedor!.nombre} o cambie de proveedor.`;
+          grupoDe(tarea).avisos.push({ id: crypto.randomUUID(), tipo: 'no quedó bien', tareaId: tarea.id, texto });
         }
         const plazo = tarea.plazo;
         if (!plazo || !vencido(tarea)) continue;
