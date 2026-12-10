@@ -18,7 +18,16 @@ Se elige con el stack y se anota en un ADR. Opciones según el lenguaje:
 | Java o Kotlin | PIT |
 | C# | Stryker.NET |
 
-Cuando se elija, agrega aquí el comando exacto para correrla solo sobre archivos cambiados.
+Elegida: StrykerJS 10 con el runner de Vitest (`docs/adr/0002-monolito-en-typescript.md`), configurada en `stryker.config.json` (umbral `break` 80).
+
+- Todo lo configurado: `npm run mutation`. Es el comando oficial para aprobar la fase de prueba.
+- Un solo archivo, para iterar rápido: `npm run mutation -- --mutate src/<modulo>/<archivo>.ts`.
+- El reporte por archivo sale en la consola; el HTML queda en `reports/` (ignorado por git).
+
+Lo que aprendimos en la 001a:
+- Stryker no funciona con TypeScript 7 (le falta la API de compilación que usa). TypeScript quedó fijo en 6.0.3; no lo suban sin probar `npm run mutation`.
+- Stryker corre en hilos y con Vitest solo ejecuta las pruebas *relacionadas* con el archivo mutado. Una prueba de configuración suelta (por ejemplo, la que exige UTC) no corre dentro de Stryker: lo que deba valer siempre va en `setupFiles` de `vitest.config.ts`. Cambiar `process.env.TZ` dentro de un hilo no cambia la hora.
+- El mínimo cuenta **por archivo**, no solo en total. La 001a dio 93 % en total con `zona.ts` en 77 %, y eso es falla.
 
 ## Cómo correrla
 
@@ -32,6 +41,7 @@ Por cada mutante que sobrevive, decide una de tres cosas y anótala en la ficha:
 
 - **Falta una prueba.** El mutante rompe una regla y ninguna prueba lo nota: la tarea vuelve al implementador con el escenario concreto ("si el tope fuera `>=` en vez de `>`, ninguna prueba falla").
 - **Mutante equivalente.** El cambio no altera el comportamiento: se marca como tal, con una línea que explique por qué.
-- **Código sobrante.** El mutante borra algo y nada cambia porque ese código no hace falta: se le avisa al implementador para quitarlo.
+- **Código sobrante.** El mutante borra algo y nada cambia porque ese código no hace falta: se le avisa al implementador para quitarlo. Antes de declararlo sobrante, busca una entrada que lo distinga. En la 001a se quitó un `.trim()` de `zona.ts` "porque `validar.texto` ya recortaba", y no era cierto: quitar tildes sueltas ("Torre 2 ´") dejaba un espacio al final y partía un duplicado en dos tareas. El mutante sobrevivía porque faltaba esa prueba, no porque el código sobrara.
+- **No se baja el mínimo** ni se anotan excepciones para pasar. Si un archivo no llega, se escribe la prueba que falta o se quita el código que de verdad sobra.
 
 Nunca agregues una prueba solo para matar un mutante si no corresponde a una regla del negocio. Eso es inflar la cifra.

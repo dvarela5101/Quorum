@@ -15,7 +15,7 @@ Las reglas completas están en `docs/producto/reglas-de-negocio.md`, que es la f
 
 ## Estado
 
-Primera tarea con código: `docs/tareas/001-ciclo-de-vida-tarea-operativa.md`. Cada decisión de stack va en `docs/adr/`; actualiza aquí tecnologías y comandos.
+Primera tarea con código: `docs/tareas/001-ciclo-de-vida-tarea-operativa.md`. Trabajan tres personas en paralelo: quién hace qué y cómo, en `docs/equipo.md`. Cada decisión de stack va en `docs/adr/`; actualiza aquí tecnologías y comandos.
 
 ## Estructura
 
@@ -23,6 +23,7 @@ Primera tarea con código: `docs/tareas/001-ciclo-de-vida-tarea-operativa.md`. C
 - `docs/memoria/estado.md`: memoria compartida del proyecto. Léela al empezar y actualízala al terminar una sesión de trabajo.
 - `docs/adr/`: decisiones de arquitectura y de producto, una por archivo.
 - `docs/agents/`: configuración de las skills de mattpocock (issues, etiquetas, documentos de dominio).
+- `docs/equipo.md`: reparto de tareas entre David, Yeiner y Juan Manuel, y reglas para no pisarse.
 - `docs/tareas/`: una ficha por tarea, donde los agentes del ciclo se pasan el trabajo.
 - `.claude/skills/`: skills del proyecto. Las propias de Quorum están en español.
 - `.claude/agents/`: un agente por fase del ciclo de desarrollo.
