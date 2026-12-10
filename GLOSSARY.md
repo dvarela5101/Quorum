@@ -4,15 +4,15 @@ Términos del dominio de Quorum. Úsalos tal cual en código, issues, pruebas e 
 
 - **Administrador**: persona que administra uno o varios conjuntos y paga Quorum. Dueño de la cuenta. Evitar: "usuario", "cliente" a secas.
 - **Conjunto**: copropiedad de propiedad horizontal que el administrador maneja. Es un espacio dentro de la cuenta del administrador. Evitar: "edificio", "propiedad", "tenant".
-- **Consejo**: consejo de administración del conjunto. Aprueba gastos que pasan el tope.
+- **Consejo**: consejo de administración del conjunto. Aprueba las obras.
 - **Residente**: persona que vive en el conjunto. Reporta por WhatsApp, no tiene cuenta.
 - **Guarda**: vigilante o portero del conjunto. Reporta por WhatsApp, no tiene cuenta.
 - **Proveedor**: empresa o persona que hace arreglos o mantenimientos. Se comunica por WhatsApp, no tiene cuenta.
-- **Proveedor fijo**: proveedor asignado a una categoría en un conjunto. Recibe las tareas de esa categoría sin aprobación si el costo está bajo el tope.
+- **Proveedor fijo**: proveedor asignado a una categoría en un conjunto. Recibe con un toque las tareas de esa categoría; el administrador puede escoger otro.
 - **Reporte**: mensaje de WhatsApp (texto, foto, video o voz) que avisa de un daño. Uno o varios reportes forman una tarea operativa.
-- **Tarea operativa**: arreglo que nace de un reporte y termina cuando quien reportó confirma. Estados: Reportada, Asignada, Programada, Hecha, Cerrada. Si necesita aprobación del consejo, se convierte en obra.
+- **Tarea operativa**: arreglo que nace de un reporte y termina cuando quien reportó confirma. Estados: Reportada, Asignada, Programada, Hecha, Cerrada. Si el administrador decide que necesita aprobación del consejo, se convierte en obra.
+- **También preguntó**: residente que escribe sobre una tarea operativa sin haberla reportado. Queda anotado en la tarea con cuántas veces preguntó y nunca cambia su estado.
 - **Tarea administrativa**: obligación con fecha conocida (DIAN, pólizas, asamblea) o compromiso de un acta.
-- **Tope**: monto en pesos que el administrador puede gastar en un conjunto sin aprobación del consejo.
 - **Compromiso**: tarea con responsable y fecha que sale de una reunión de consejo, solo después de que el administrador la confirma.
 - **Acta**: resumen, decisiones y compromisos que Quorum genera a partir de la grabación de una reunión de consejo.
 - **Perfil del conjunto**: datos del conjunto (NIT, si tiene nómina, si alquila zonas, contratos) que definen qué tareas administrativas se crean solas.

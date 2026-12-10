@@ -6,3 +6,18 @@ export function esFechaDeCalendario(fecha: string): boolean {
   const enUtc = new Date(Date.UTC(anio, mes - 1, dia));
   return enUtc.getUTCFullYear() === anio && enUtc.getUTCMonth() === mes - 1 && enUtc.getUTCDate() === dia;
 }
+
+// Colombia no tiene horario de verano: Cali es UTC-5 todo el año.
+const DESFASE_CALI_MS = -5 * 3_600_000;
+
+/** La fecha de hoy en Cali, "AAAA-MM-DD". */
+export function hoyEnCali(ahora: Date): string {
+  return new Date(ahora.getTime() + DESFASE_CALI_MS).toISOString().slice(0, 10);
+}
+
+export const sumarHoras = (ms: number, horas: number): number => ms + horas * 3_600_000;
+
+/** El instante en que termina el día de la visita en Cali (las 0:00 del día siguiente). */
+export function finDelDia(fecha: string): number {
+  return sumarHoras(Date.parse(`${fecha}T00:00:00-05:00`), 24);
+}

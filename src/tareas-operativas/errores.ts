@@ -19,3 +19,10 @@ export class DatoInvalido extends Error {
     this.name = 'DatoInvalido';
   }
 }
+
+export class ConfiguracionInvalida extends Error {
+  constructor(mensaje: string) {
+    super(mensaje);
+    this.name = 'ConfiguracionInvalida';
+  }
+}
