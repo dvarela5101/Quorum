@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { NoEncontrado } from '../../src/tareas-operativas/errores.js';
 import { CAICEDO, GLORIA, HERNAN, JAIRO, MARTA, PEDRO, fuga, nuevoModulo } from '../apoyo/datos-de-prueba.js';
-import { cali, deGloria, escenaAsignada, grupoDe, revisarGloria } from '../apoyo/escenas-de-plazos.js';
+import { asignarOtra, cali, deGloria, escenaAsignada, grupoDe, revisarGloria } from '../apoyo/escenas-de-plazos.js';
+import { hechaElMiercoles } from '../apoyo/escenas-de-residentes.js';
 
 const DAÑO = 'Fuga en el baño comunal, Torre 2, Los Almendros';
 
@@ -146,5 +147,92 @@ describe('Recorrido 001b: plazos del proveedor y cierre a 48 horas', () => {
     const despues = revisarGloria(modulo);
     expect(despues.cierres).toEqual([]);
     expect(despues.recordatorios.filter((r) => r.para === '+573157778899')).toEqual([]);
+  });
+});
+
+describe('Recorrido 001d: lo que dicen los residentes y el recordatorio de 3 días', () => {
+  it('Marta dice que no con su texto, Pedro pregunta tres veces, Gloria le responde y sin fecha nueva el domingo a las 10:00 sale un solo recordatorio', () => {
+    const { reloj, modulo, id } = hechaElMiercoles();
+
+    reloj.mover(cali(10, '10:00'));
+    const no = modulo.responderArreglo('almendros-gloria', id, MARTA.telefono, false, { comentario: 'Sigue goteando por la unión del tubo' });
+    expect(no.aviso?.texto).toContain('Escribió: "Sigue goteando por la unión del tubo".');
+    expect(deGloria(modulo, id)).toMatchObject({ estado: 'Asignada', motivosRojo: ['no quedó bien'] });
+
+    // Pedro no reportó: queda anotado con 3 veces y esperando desde su primera pregunta.
+    reloj.mover(cali(10, '11:00'));
+    expect(modulo.responderArreglo('almendros-gloria', id, PEDRO.telefono, false)).toEqual({});
+    reloj.mover(cali(10, '11:30'));
+    expect(modulo.responderArreglo('almendros-gloria', id, PEDRO.telefono, true)).toEqual({});
+    reloj.mover(cali(11, '08:00'));
+    expect(modulo.responderArreglo('almendros-gloria', id, '300 999 0000', false)).toEqual({});
+    const conPedro = deGloria(modulo, id);
+    expect(conPedro.residenteEsperaRespuesta).toBe(true);
+    expect(conPedro.tambienPreguntaron).toHaveLength(1);
+    expect(conPedro.tambienPreguntaron[0]).toMatchObject({
+      telefono: '+573009990000',
+      veces: 3,
+      ultimaVez: new Date(cali(11, '08:00')).toISOString(),
+      esperaDesde: new Date(cali(10, '11:00')).toISOString(),
+    });
+
+    // Gloria toca "Ya le respondí": la señal se va y la línea sigue.
+    const respondida = modulo.yaLeRespondi(GLORIA, id, PEDRO.telefono);
+    expect(respondida.residenteEsperaRespuesta).toBe(false);
+    expect(respondida.tambienPreguntaron[0]?.veces).toBe(3);
+
+    // Sin fecha nueva: 71 horas 59 minutos no avisan, 72 horas sí, una sola vez.
+    reloj.mover(cali(13, '09:59'));
+    expect(revisarGloria(modulo)).toMatchObject({ recordatorios: [], avisos: [], cierres: [] });
+    reloj.mover(cali(13, '10:00'));
+    const grupo = revisarGloria(modulo);
+    expect(grupo.avisos).toHaveLength(1);
+    expect(grupo.avisos[0]).toMatchObject({ tipo: 'no quedó bien', tareaId: id });
+    expect(grupo.avisos[0]?.texto).toContain('Marta');
+    expect(grupo.avisos[0]?.texto).toContain('Torre 2');
+    expect(grupo.recordatorios.filter((r) => r.para === '+573157778899')).toEqual([]);
+
+    reloj.mover(cali(14, '10:00'));
+    expect(revisarGloria(modulo).avisos).toEqual([]);
+  });
+
+  it('(debe bloquearse) Jairo dice que no tres veces sobre una Cerrada y Gloria recibe un solo aviso; Hernán no puede quitarle la espera a Pedro', () => {
+    const { reloj, modulo, id } = hechaElMiercoles();
+    const otra = asignarOtra(modulo, 'Torre 3');
+
+    // Pedro preguntó antes sobre otra tarea de Gloria.
+    reloj.mover(cali(9, '16:00'));
+    expect(modulo.responderArreglo('almendros-gloria', otra, PEDRO.telefono, false)).toEqual({});
+    const espera = deGloria(modulo, otra).tambienPreguntaron[0];
+    expect(espera?.veces).toBe(1);
+    expect(espera?.esperaDesde).toBe(new Date(cali(9, '16:00')).toISOString());
+
+    // Marta dice que sí: la tarea se cierra. Jairo dice que no tres veces: un solo aviso.
+    reloj.mover(cali(10, '10:00'));
+    modulo.responderArreglo('almendros-gloria', id, MARTA.telefono, true);
+    expect(deGloria(modulo, id).estado).toBe('Cerrada');
+    reloj.mover(cali(10, '11:00'));
+    const primero = modulo.responderArreglo('almendros-gloria', id, JAIRO.telefono, false);
+    expect(primero.aviso?.administradorId).toBe(GLORIA);
+    reloj.mover(cali(10, '12:00'));
+    expect(modulo.responderArreglo('almendros-gloria', id, JAIRO.telefono, false)).toEqual({});
+    reloj.mover(cali(11, '09:00'));
+    expect(modulo.responderArreglo('almendros-gloria', id, JAIRO.telefono, false)).toEqual({});
+    const cerrada = deGloria(modulo, id);
+    expect(cerrada.estado).toBe('Cerrada');
+    expect(cerrada.noTrasElCierre).toHaveLength(1);
+    expect(cerrada.noTrasElCierre[0]).toMatchObject({
+      telefono: '+573004445566', veces: 3, ultimaVez: new Date(cali(11, '09:00')).toISOString(),
+    });
+
+    // Hernán no es el administrador de esa tarea: NoEncontrado y Pedro sigue esperando igual.
+    expect(() => modulo.yaLeRespondi(HERNAN, otra, PEDRO.telefono)).toThrow(NoEncontrado);
+    const intacta = deGloria(modulo, otra);
+    expect(intacta.residenteEsperaRespuesta).toBe(true);
+    expect(intacta.tambienPreguntaron[0]?.veces).toBe(1);
+    expect(intacta.tambienPreguntaron[0]?.esperaDesde).toBe(espera?.esperaDesde);
+
+    // Control positivo: Gloria sí puede, y la señal se va.
+    expect(modulo.yaLeRespondi(GLORIA, otra, PEDRO.telefono).residenteEsperaRespuesta).toBe(false);
   });
 });

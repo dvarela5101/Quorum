@@ -491,7 +491,14 @@ describe('Estados y respuesta de quien reportó', () => {
     expect(modulo.responderArreglo('almendros-gloria', otra.id, PEDRO.telefono, false)).toEqual({});
     expect(modulo.responderArreglo('almendros-gloria', hecha, PEDRO.telefono, true)).toEqual({});
 
-    expect(modulo.tareasDe(GLORIA)).toEqual(antes);
+    // Pedro queda anotado (001d); lo demás de cada tarea no cambia.
+    const sinAnotar = (ts: typeof antes) => ts.map(({ tambienPreguntaron, residenteEsperaRespuesta, ...resto }) => resto);
+    const despues = modulo.tareasDe(GLORIA);
+    expect(sinAnotar(despues)).toEqual(sinAnotar(antes));
+    expect(despues[0]?.tambienPreguntaron).toMatchObject([{ telefono: '+573009990000', veces: 2 }]);
+    expect(despues[0]?.residenteEsperaRespuesta).toBe(true);
+    expect(despues[1]?.tambienPreguntaron).toMatchObject([{ telefono: '+573009990000', veces: 1 }]);
+    expect(despues[1]?.residenteEsperaRespuesta).toBe(true);
   });
 
   it('un "sí" después del cierre no cambia nada', () => {

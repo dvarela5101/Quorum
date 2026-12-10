@@ -2,7 +2,7 @@
 
 Issue: sin issue
 Toca plata o permisos: sí (no toca plata: Maria quitó montos y tope de la 001; sí toca permisos, porque duplicados, escrituras y consultas deben separar conjuntos y administradores, ADR 0001)
-Estado: 001a y 001b cerradas; 001c y 001d sin empezar
+Estado: 001a y 001b cerradas; 001c sin empezar; 001d en `docs/tareas/001d-residentes.md`
 
 ## Pedido
 
@@ -631,7 +631,7 @@ Escenario: el recordatorio de 3 días se cancela con una fecha o con Hecha, pero
   Entonces el domingo 13 a las 10:00 revisar plazos no trae aviso por la primera ni por la segunda
   Y trae el aviso de la tercera, porque reasignar no cancela ni reinicia los 3 días
 
-Escenario: el recordatorio de 3 días de noche espera a las 7:00 [001d]
+Escenario: el recordatorio de 3 días de noche espera a las 7:00 [001c; pasó de la 001d, ver `docs/tareas/001d-residentes.md`]
   Dado la tarea devuelta por un "no" el jueves 10 a las 21:30
   Cuando se revisan los plazos el domingo 13 a las 21:30 y el lunes 14 a las 6:59
   Entonces no hay aviso
@@ -880,11 +880,11 @@ Orden sugerido dentro de 001a: proyecto y prueba testigo → reporte y duplicado
   - Aviso al administrador 24 horas después del recordatorio, con "sin respuesta" y con "no llegó", su cancelación, la fecha nueva después del aviso y la cancelación por marca al pasar a Hecha (5).
   - `revisarPlazos` agrupado por administrador, con homónimos, ids únicos y copia (1).
   - Cierre a 48 horas desde `marcarHecha`: cierre e informe, borde de 47:59, "no" que lo detiene, cuenta desde la última Hecha, "no" después de las 48 horas y estado efectivo en todas las operaciones (6).
-- **001c. Horario silencioso y preguntas que esperan a la mañana (12 escenarios).**
+- **001c. Horario silencioso y preguntas que esperan a la mañana (13 escenarios: los 12 de abajo más "el recordatorio de 3 días de noche espera a las 7:00", que pasó de la 001d).**
   - Horario silencioso: bordes 20:59, 21:00, 6:59 y 7:00; plazo del aviso contado desde que salió el recordatorio; cancelación antes de las 7:00; aviso de "no quedó bien" en el acto; mensaje de `asignar` en el acto (5).
   - Preguntas de una Hecha de noche: bordes 20:59 y 21:00; 48 horas desde que sale la pregunta; primera revisión tarde; nadie revisa; respuesta antes de que salga; reporte antes de que salga (6).
   - Informe de un cierre de noche (1).
-- **001d. Lo que dicen los residentes y el recordatorio de 3 días (11 escenarios).**
+- **001d. Lo que dicen los residentes y el recordatorio de 3 días (10 escenarios; plan propio en `docs/tareas/001d-residentes.md`).**
   - Recordatorio de 3 días después de un "no" (con el "no" de otra persona que no lo reinicia), su cancelación y el horario silencioso (3).
   - "También preguntó" con contador, "residente espera respuesta" y "Ya le respondí", sobre Hecha y sobre Cerrada, con sus bloqueos por conjunto y administrador (5).
   - "Sí" o "no" de otra persona que reportó después de un "no", un aviso por persona sobre una tarea Cerrada y el texto del residente en los avisos (3).
