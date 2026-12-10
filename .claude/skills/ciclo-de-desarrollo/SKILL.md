@@ -63,6 +63,7 @@ Si una tarea da tres vueltas entre implementación y revisión, o entre implemen
 
 - Una funcionalidad no está terminada hasta que pasa la fase 4. No hay atajos para cambios "pequeños": un arreglo de una línea también tiene plan (corto), revisión y prueba.
 - Ningún agente aprueba su propio trabajo.
+- Todo subagente corre en Sonnet: los cuatro del ciclo ya tienen `model: sonnet`, y cuando lances uno sin archivo propio (por ejemplo, el revisor adversario de `doubt-driven-development`) pásale `model: "sonnet"`. La sesión principal corre en Opus y solo coordina y supervisa. No subas a un modelo más caro sin que la persona lo pida.
 - Nada de commit ni push sin que la persona lo pida.
 - Nada se instala sin aprobación. Si un agente descubre que le falta algo que no está en `Lo que se necesita`, se detiene y lo escribe en la ficha. Tú se lo preguntas a la persona y, si lo aprueba, lo instalas y vuelves a llamar al agente.
 
