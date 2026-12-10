@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quorum, demo para probar</title>
+<meta name="claude:search" content="Demo navegable de Quorum, un tablero para administradores de conjuntos residenciales. Muestra daños reportados por WhatsApp, obras con hitos y pagos, y solicitudes de residentes con plazo legal, con un reloj simulado para ver vencer los plazos. Interfaz grande y sencilla, azul noche o clara.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+<style>
+/* VOICE: calma y claridad para una administradora de 60 años; nada técnico.
+   IDEA: el tablero de pendientes del día, como una libreta ordenada por urgencia.
+   PICTURE: la propia lista de pendientes de cada conjunto, con etiquetas de color y palabra.
+   COLOUR and TYPE: tokens azul noche de docs/diseno (claro y oscuro), Atkinson Hyperlegible.
+   LAYOUT: menú lateral en escritorio, barra abajo en celular; una columna de tarjetas. */
+:root,
+[data-tema="oscuro"],
+:root[data-theme=dark]:not([data-tema]) {
+  --q-fondo: #0b1626;
+  --q-superficie: #13233a;
+  --q-superficie-2: #1b2f4b;
+  --q-texto: #dce5f0;
+  --q-texto-2: #a8b7cb;
+  --q-primario: #2f64be;
+  --q-enlace: #7fb2ff;
+  --q-acento: #3fd0c0;
+  --q-borde-control: #647fa3;
+  --q-rojo: #ff8a80;
+  --q-rojo-fondo: #3b1d25;
+  --q-amarillo: #f6c744;
+  --q-amarillo-fondo: #3a3014;
+  --q-verde: #5dd39e;
+  --q-verde-fondo: #143326;
+  --q-foco: #ffffff;
+  --q-sobre-primario: #ffffff;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema="oscuro"]):not([data-theme=dark]) {
+    --q-fondo: #f3f6fa;
+    --q-superficie: #ffffff;
+    --q-superficie-2: #e8eef6;
+    --q-texto: #14233a;
+    --q-texto-2: #48596f;
+    --q-enlace: #2557aa;
+    --q-acento: #0e7c72;
+    --q-borde-control: #6b7c93;
+    --q-rojo: #b3261e;
+    --q-rojo-fondo: #fce8e6;
+    --q-amarillo: #7a5600;
+    --q-amarillo-fondo: #fff4d1;
+    --q-verde: #1c6b44;
+    --q-verde-fondo: #e2f5ea;
+    --q-foco: #0b1626;
+    color-scheme: light;
+  }
+}
+[data-tema="claro"],
+:root[data-theme=light]:not([data-tema]) {
+  --q-fondo: #f3f6fa;
+  --q-superficie: #ffffff;
+  --q-superficie-2: #e8eef6;
+  --q-texto: #14233a;
+  --q-texto-2: #48596f;
+  --q-enlace: #2557aa;
+  --q-acento: #0e7c72;
+  --q-borde-control: #6b7c93;
+  --q-rojo: #b3261e;
+  --q-rojo-fondo: #fce8e6;
+  --q-amarillo: #7a5600;
+  --q-amarillo-fondo: #fff4d1;
+  --q-verde: #1c6b44;
+  --q-verde-fondo: #e2f5ea;
+  --q-foco: #0b1626;
+  color-scheme: light;
+}
+html {
+  font-size: 100%;
+}
+body.q {
+  margin: 0;
+  background: var(--q-fondo);
+  color: var(--q-texto);
+  font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+.q *:focus-visible {
+  outline: 3px solid var(--q-foco);
+  outline-offset: 2px;
+}
+.q-app {
+  display: grid;
+  grid-template-columns: 15rem 1fr;
+  min-height: 100vh;
+}
+.q-menu {
+  background: var(--q-superficie);
+  border-right: 1px solid var(--q-superficie-2);
+  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  box-sizing: border-box;
+}
+.q-marca {
+  font-size: 1.375rem;
+  font-weight: 700;
+  padding: 0 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.q-marca-punto {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--q-acento);
+}
+.q-menu a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0 0.75rem;
+  border-radius: 0.75rem;
+  color: var(--q-texto);
+  text-decoration: none;
+  font-size: 1.125rem;
+}
+.q-menu a[data-status="active"] {
+  background: var(--q-superficie-2);
+  font-weight: 700;
+}
+.q-principal {
+  padding: 2rem 2.5rem 3rem;
+  max-width: 56rem;
+  box-sizing: border-box;
+  width: 100%;
+}
+.q-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+.q-titulo {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.25;
+}
+.q-subtitulo {
+  font-size: 1.375rem;
+  font-weight: 700;
+  margin: 2.25rem 0 1rem;
+}
+.q-tarjeta {
+  background: var(--q-superficie);
+  border: 1px solid var(--q-superficie-2);
+  border-radius: 1rem;
+  padding: 1.5rem;
+}
+.q-tarjeta h3 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.3;
+}
+.q-lista {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.q-conjunto {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.5rem;
+}
+.q-numero {
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1;
+  min-width: 3.5rem;
+  text-align: center;
+}
+.q-numero-txt {
+  font-size: 1rem;
+  color: var(--q-texto-2);
+}
+.q-nota {
+  font-size: 1rem;
+  color: var(--q-texto-2);
+}
+.q-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.q-etiqueta.rojo {
+  color: var(--q-rojo);
+  background: var(--q-rojo-fondo);
+}
+.q-etiqueta.amarillo {
+  color: var(--q-amarillo);
+  background: var(--q-amarillo-fondo);
+}
+.q-etiqueta.verde {
+  color: var(--q-verde);
+  background: var(--q-verde-fondo);
+}
+.q-etiqueta.neutra {
+  color: var(--q-texto);
+  background: var(--q-superficie-2);
+}
+.q-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3.5rem;
+  padding: 0 1.5rem;
+  border-radius: 0.75rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  border: 2px solid transparent;
+  text-decoration: none;
+}
+.q-boton.principal {
+  background: var(--q-primario);
+  color: var(--q-sobre-primario);
+}
+.q-boton.secundario {
+  background: transparent;
+  color: var(--q-enlace);
+  border-color: var(--q-enlace);
+}
+.q-boton.chico {
+  min-height: 3rem;
+  padding: 0 1.125rem;
+}
+.q-primero {
+  display: grid;
+  gap: 1.25rem;
+}
+.q-primero p {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.q-accesos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.q-accesos a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding: 0 1rem;
+  color: var(--q-enlace);
+  text-decoration: none;
+  border-radius: 0.75rem;
+  border: 1px solid var(--q-superficie-2);
+  font-size: 1.125rem;
+}
+.q-barra {
+  height: 0.75rem;
+  background: var(--q-superficie-2);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.75rem 0 0.25rem;
+}
+.q-barra > span {
+  display: block;
+  height: 100%;
+  background: var(--q-texto-2);
+}
+.q-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.q-pasos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  font-size: 1rem;
+}
+.q-pasos li {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--q-borde-control);
+  color: var(--q-texto-2);
+}
+.q-pasos li.hecho {
+  background: var(--q-superficie-2);
+  color: var(--q-texto);
+  font-weight: 700;
+  border-color: var(--q-superficie-2);
+}
+.q-campo {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+.q-campo textarea {
+  font: inherit;
+  color: var(--q-texto);
+  background: var(--q-fondo);
+  border: 2px solid var(--q-borde-control);
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  min-height: 7rem;
+  resize: vertical;
+}
+.q-icono-btn {
+  min-width: 3.5rem;
+  min-height: 3.5rem;
+  border-radius: 0.75rem;
+  border: 2px solid var(--q-enlace);
+  background: transparent;
+  color: var(--q-enlace);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.q-cita {
+  margin: 0.75rem 0;
+  padding: 1rem;
+  background: var(--q-superficie-2);
+  border-radius: 0.75rem;
+}
+.q-seguimiento {
+  font-size: 1rem;
+  color: var(--q-texto-2);
+  font-weight: 400;
+}
+.q-aviso {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 2rem;
+  background: var(--q-superficie-2);
+  color: var(--q-texto);
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  z-index: 20;
+  border: 1px solid var(--q-borde-control);
+}
+.q-solo-movil {
+  display: none;
+}
+@media (max-width: 760px) {
+  .q-app {
+    grid-template-columns: 1fr;
+  }
+  .q-menu {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: auto;
+    flex-direction: row;
+    padding: 0.5rem;
+    border-right: 0;
+    border-top: 1px solid var(--q-superficie-2);
+    z-index: 10;
+    gap: 0.25rem;
+  }
+  .q-marca {
+    display: none;
+  }
+  .q-menu a {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.125rem;
+    min-height: 4rem;
+    padding: 0 0.25rem;
+    font-size: 1rem;
+  }
+  .q-principal {
+    padding: 1.25rem 1rem 7rem;
+  }
+  .q-titulo {
+    font-size: 1.75rem;
+  }
+  .q-conjunto {
+    grid-template-columns: auto 1fr;
+  }
+  .q-conjunto .q-etiqueta {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .q-boton.principal {
+    width: 100%;
+  }
+  .q-aviso {
+    bottom: 6rem;
+  }
+  .q-solo-movil {
+    display: block;
+  }
+  .q-solo-escritorio {
+    display: none;
+  }
+}
+.q-monto {
+  font-family: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+}
+.q-primero > .q-etiqueta {
+  justify-self: start;
+}
+@media (max-width: 760px) {
+  .q-solo-movil + .q-subtitulo {
+    margin-top: 2.25rem !important;
+  }
+}
+
+*{box-sizing:border-box;min-width:0}
+body.q{overflow-x:clip}
+.q-menu a[data-activo]{background:var(--q-superficie-2);font-weight:700}
+.q-simulador{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;justify-content:space-between;background:var(--q-superficie);border:1px dashed var(--q-borde-control);border-radius:1rem;padding:1rem 1.25rem;margin-bottom:1.5rem}
+.q-simulador p{margin:0}
+.q-simulador .q-fila{justify-content:flex-start}
+.q-acciones{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;margin-top:1rem}
+.q-acciones:empty{display:none}
+.q-fecha{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end}
+.q-form{display:grid;gap:.875rem;margin-top:1rem;width:100%}
+.q label{display:grid;gap:.25rem;font-size:1rem;color:var(--q-texto-2)}
+.q input:not([type=checkbox]),.q select,.q textarea{font:inherit;font-size:1.0625rem;color:var(--q-texto);background:var(--q-fondo);border:2px solid var(--q-borde-control);border-radius:.75rem;padding:.625rem .75rem;min-height:3rem;width:100%}
+.q-fecha label{flex:1 1 12rem}
+.q-hitos{list-style:none;padding:0;margin:.75rem 0;display:grid;gap:.25rem}
+.q-hito{display:flex!important;flex-wrap:wrap;align-items:center;gap:.75rem!important;color:var(--q-texto)!important;font-size:1.0625rem!important;min-height:2.75rem;cursor:pointer}
+.q-hito input{width:1.5rem;height:1.5rem;accent-color:var(--q-primario)}
+.q-cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin-top:.5rem}
+.q-cifras div{display:grid;background:var(--q-superficie-2);border-radius:.75rem;padding:.625rem .75rem}
+.q-cifras strong{font-size:1.125rem;white-space:nowrap}
+.q-msg p{margin:.5rem 0 0}
+.q-msg strong{display:inline-flex;gap:.5rem;align-items:center}
+.q-simular{margin-top:1.5rem}
+.q-simular summary{cursor:pointer;font-weight:700;display:flex;gap:.5rem;align-items:center;min-height:2.75rem;color:var(--q-enlace)}
+.q-aviso.error{border-color:var(--q-rojo);color:var(--q-rojo)}
+.q-aviso{max-width:calc(100% - 2rem)}
+.q-pasos li{white-space:nowrap}
+.q-tarjeta h3{flex:1 1 16rem}
+@media(max-width:760px){.q-cifras{grid-template-columns:1fr}.q-cifras div{grid-template-columns:1fr auto;align-items:center}}
+@media(prefers-reduced-motion:no-preference){.q-aviso{animation:sube .2s ease-out}@keyframes sube{from{opacity:0;transform:translate(-50%,8px)}}}
+</style>
+</head>
+<body class="q">
+<div class="q-app">
+  <nav class="q-menu" aria-label="Menú principal">
+    <div class="q-marca"><span class="q-marca-punto" aria-hidden="true"></span> Quorum</div>
+    <a href="#inicio" data-ic="house">Inicio</a>
+    <a href="#obras" data-ic="hammer">Obras</a>
+    <a href="#danos" data-ic="wrench">Daños</a>
+    <a href="#solicitudes" data-ic="inbox">Solicitudes</a>
+  </nav>
+  <div class="q-principal">
+    <div class="q-simulador" role="region" aria-label="Simulador">
+      <p><strong>Demo con la lógica real de Quorum.</strong> Datos de ejemplo. Hoy en la demo: <span id="reloj"></span></p>
+      <div class="q-fila">
+        <button type="button" class="q-boton secundario chico" data-a="horas" data-ic="clock" data-t="20">&nbsp;+3 horas</button>
+        <button type="button" class="q-boton secundario chico" data-a="dia" data-ic="fast-forward" data-t="20">&nbsp;Pasar un día</button>
+        <button type="button" class="q-boton secundario chico" id="tema" data-ic="sun-moon" data-t="20">&nbsp;Tema</button>
+      </div>
+    </div>
+    <main id="principal"></main>
+  </div>
+</div>
+<div id="aviso" class="q-aviso" role="status" hidden></div>
+<script>var Quorum = (function(exports) {
+	Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
+	//#region ../../home/user/quorum/src/tareas-operativas/errores.ts
+	/** El mismo error para lo que no existe y para lo que es de otro administrador o de otro conjunto. */
+	var NoEncontrado$2 = class extends Error {
+		constructor() {
+			super("no encontrado");
+			this.name = "NoEncontrado";
+		}
+	};
+	var TransicionInvalida$2 = class extends Error {
+		estado;
+		constructor(estado, operacion) {
+			super(`No se puede ${operacion} una tarea en estado ${estado}`);
+			this.estado = estado;
+			this.name = "TransicionInvalida";
+		}
+	};
+	var DatoInvalido$2 = class extends Error {
+		constructor(mensaje) {
+			super(mensaje);
+			this.name = "DatoInvalido";
+		}
+	};
+	var ConfiguracionInvalida = class extends Error {
+		constructor(mensaje) {
+			super(mensaje);
+			this.name = "ConfiguracionInvalida";
+		}
+	};
+	//#endregion
+	//#region ../../home/user/quorum/src/tareas-operativas/fechas-bogota.ts
+	/** "2026-12-09" sí; "9/12/2026", "2026-13-01" y "2026-02-30" no. Solo usa UTC, nunca la zona del servidor. */
+	function esFechaDeCalendario$1(fecha) {
+		const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha);
+		if (!partes) return false;
+		const [, anio, mes, dia] = partes.map(Number);
+		const enUtc = new Date(Date.UTC(anio, mes - 1, dia));
+		return enUtc.getUTCFullYear() === anio && enUtc.getUTCMonth() === mes - 1 && enUtc.getUTCDate() === dia;
+	}
+	const DESFASE_CALI_MS = -18e6;
+	/** La fecha de hoy en Cali, "AAAA-MM-DD". */
+	function hoyEnCali$1(ahora) {
+		return new Date(ahora.getTime() + DESFASE_CALI_MS).toISOString().slice(0, 10);
+	}
+	const sumarHoras = (ms, horas) => ms + horas * 36e5;
+	/** El instante en que termina el día de la visita en Cali (las 0:00 del día siguiente). */
+	function finDelDia(fecha) {
+		return sumarHoras(Date.parse(`${fecha}T00:00:00-05:00`), 24);
+	}
+	//#endregion
+	//#region ../../home/user/quorum/src/tareas-operativas/reglas.ts
+	const CATEGORIAS = [
+		"eléctrico",
+		"plomería",
+		"ascensor",
+		"bomba",
+		"planta",
+		"aseo",
+		"seguridad",
+		"otro"
+	];
+	/** Desde qué estados vale cada operación del administrador; lo demás es transición inválida. */
+	const VALE_DESDE = {
+		asignar: [
+			"Reportada",
+			"Asignada",
+			"Programada"
+		],
+		"registrar la fecha de": ["Asignada", "Programada"],
+		"marcar Hecha": ["Asignada", "Programada"]
+	};
+	//#endregion
+	//#region ../../home/user/quorum/src/tareas-operativas/telefono.ts
+	const COLOMBIANO$1 = /^(3\d{9}|60\d{8})$/;
+	/** Devuelve el teléfono en formato internacional (+57...) o undefined si no se puede normalizar. */
+	function normalizarTelefono$1(texto) {
+		const limpio = texto.replace(/[\s\-.()]/g, "");
+		const internacional = limpio.startsWith("+");
+		const digitos = internacional ? limpio.slice(1) : limpio;
+		if (!/^\d+$/.test(digitos)) return void 0;
+		if (digitos.startsWith("57") && (internacional || digitos.length === 12)) return COLOMBIANO$1.test(digitos.slice(2)) ? `+${digitos}` : void 0;
+		if (internacional && digitos.startsWith("0")) return void 0;
+		if (internacional) return digitos.length >= 8 && digitos.length <= 15 ? `+${digitos}` : void 0;
+		return COLOMBIANO$1.test(digitos) ? `+57${digitos}` : void 0;
+	}
+	//#endregion
+	//#region ../../home/user/quorum/src/tareas-operativas/zona.ts
+	/** "Portería" y "porteria" son la misma zona. El recorte va al final porque quitar diacríticos sueltos (como "´") puede dejar espacios en los bordes. */
+	function normalizarZona(zona) {
+		return zona.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+	}
+	//#endregion
+	//#region ../../home/user/quorum/src/tareas-operativas/validar.ts
+	/** Una sola regla para todos los textos: sin espacios a los lados y no vacío. */
+	function texto$2(valor, campo) {
+		const limpio = valor.trim();
+		if (limpio === "") throw new DatoInvalido$2(`Falta ${campo}`);
+		return limpio;
+	}
+	function categoria(valor) {
+		const encontrada = CATEGORIAS.find((c) => c === valor);
+		if (!encontrada) throw new DatoInvalido$2(`La categoría "${valor}" no está en la lista`);
+		return encontrada;
+	}
+	function contacto(valor, campo) {
+		const telefono = normalizarTelefono$1(valor.telefono);
+		if (!telefono) throw new DatoInvalido$2(`El teléfono de ${campo} no es válido`);
+		return {
+			nombre: texto$2(valor.nombre, `el nombre de ${campo}`),
+			telefono
+		};
+	}
+	//#endregion
+	//#region ../../home/user/quorum/src/tareas-operativas/tareas-operativas.ts
+	/** Revisa la configuración al crear el módulo y devuelve copias: lo que cambie quien la pasó ya no cuenta. */
+	function copiarConfiguracion(entrada) {
+		const invalida = (mensaje) => {
+			throw new ConfiguracionInvalida(mensaje);
+		};
+		const conjuntos = entrada.conjuntos.map((c) => ({
+			id: c.id,
+			nombre: c.nombre.trim(),
+			administradorId: c.administradorId.trim()
+		}));
+		for (const [i, c] of conjuntos.entries()) {
+			if (c.nombre === "" || c.administradorId === "") invalida(`El conjunto "${c.id}" necesita nombre y administrador`);
+			if (conjuntos.findIndex((otro) => otro.id === c.id) !== i) invalida(`El conjunto "${c.id}" está repetido`);
+			if (conjuntos.findIndex((otro) => otro.administradorId === c.administradorId && normalizarZona(otro.nombre) === normalizarZona(c.nombre)) !== i) invalida(`El administrador tiene dos conjuntos llamados "${c.nombre}"`);
+		}
+		const proveedoresFijos = entrada.proveedoresFijos.map((p) => {
+			if (!conjuntos.some((c) => c.id === p.conjuntoId)) invalida(`El proveedor fijo es de un conjunto que no existe: "${p.conjuntoId}"`);
+			try {
+				return {
+					conjuntoId: p.conjuntoId,
+					categoria: categoria(p.categoria),
+					proveedor: contacto(p.proveedor, "el proveedor fijo")
+				};
+			} catch (error) {
+				if (error instanceof DatoInvalido$2) invalida(error.message);
+				throw error;
+			}
+		});
+		for (const [i, p] of proveedoresFijos.entries()) if (proveedoresFijos.findIndex((otro) => otro.conjuntoId === p.conjuntoId && otro.categoria === p.categoria) !== i) invalida(`Hay dos proveedores fijos de ${p.categoria} en "${p.conjuntoId}"`);
+		return {
+			conjuntos,
+			proveedoresFijos
+		};
+	}
+	function crearTareasOperativas(configuracion) {
+		const { conjuntos, proveedoresFijos } = copiarConfiguracion(configuracion);
+		const { reloj } = configuracion;
+		const tareas = [];
+		const ahora = () => reloj.ahora().getTime();
+		const vencido = (tarea) => tarea.plazo !== void 0 && ahora() >= tarea.plazo.venceEn;
+		/** Copia pública: el rojo por plazo se calcula con el reloj, y los campos internos no salen. */
+		const copia = (tarea) => {
+			const { plazo, hechaEn, cierreSinInformar, avisoNo, ...publica } = tarea;
+			const residenteEsperaRespuesta = tarea.tambienPreguntaron.some((l) => l.esperaDesde !== void 0);
+			return structuredClone({
+				...publica,
+				residenteEsperaRespuesta,
+				motivosRojo: [...tarea.motivosRojo, ...vencido(tarea) ? [plazo.tipo] : []]
+			});
+		};
+		/** Estado efectivo: una Hecha con 48 horas cumplidas ya es Cerrada, aunque nadie haya revisado plazos. */
+		function alDia() {
+			for (const t of tareas) if (t.estado === "Hecha" && ahora() >= sumarHoras(t.hechaEn, 48)) {
+				t.estado = "Cerrada";
+				t.cierreSinInformar = true;
+			}
+		}
+		const conjuntoDe = (tarea) => conjuntos.find((c) => c.id === tarea.conjuntoId);
+		/** "Fuga en el baño comunal, Torre 2, Los Almendros": así se nombra el daño en todo mensaje. */
+		const elDano = (tarea) => `${tarea.descripcion}, ${tarea.zona}, ${conjuntoDe(tarea).nombre}`;
+		/** La tarea solo si existe y su conjunto pasa la prueba; si no, el mismo "no encontrado" siempre. */
+		function buscar(tareaId, esDeAqui) {
+			const tarea = tareas.find((t) => t.id === tareaId);
+			if (!tarea || !esDeAqui(conjuntoDe(tarea))) throw new NoEncontrado$2();
+			return tarea;
+		}
+		function aviso(tarea, quien, queHacer, comentario) {
+			const escribio = comentario ? ` Escribió: "${comentario}".` : "";
+			return {
+				administradorId: conjuntoDe(tarea).administradorId,
+				tareaId: tarea.id,
+				telefono: quien.telefono,
+				texto: `${quien.nombre} dice que no quedó bien el arreglo: ${elDano(tarea)}.${escribio} ${queHacer}`
+			};
+		}
+		/** Vuelve con el mismo proveedor, sin fecha y en rojo: el caso lo toma el administrador. */
+		function noQuedoBien(tarea, quien, comentario) {
+			tarea.estado = "Asignada";
+			delete tarea.fechaVisita;
+			tarea.motivosRojo = ["no quedó bien"];
+			tarea.avisoNo = {
+				venceEn: sumarHoras(ahora(), 72),
+				nombre: quien.nombre,
+				salio: false
+			};
+			return aviso(tarea, quien, `Hable con ${tarea.proveedor.nombre} y registre una fecha nueva.`, comentario);
+		}
+		function recordatorio(tarea, tipo) {
+			const proveedor = tarea.proveedor;
+			const texto = tipo === "sin respuesta" ? `Hola, ${proveedor.nombre}. Todavía necesitamos la fecha de visita para este daño: ${elDano(tarea)}. Por favor responda con la fecha.` : `Hola, ${proveedor.nombre}. Quedamos en que vendría el ${tarea.fechaVisita} y no llegó: ${elDano(tarea)}. ¿Cuándo puede venir?`;
+			return {
+				id: crypto.randomUUID(),
+				tipo,
+				tareaId: tarea.id,
+				para: proveedor.telefono,
+				texto
+			};
+		}
+		function avisoDePlazo(tarea, tipo) {
+			const queSucedio = tipo === "sin respuesta" ? "no ha dado fecha de visita" : "no llegó en la fecha acordada";
+			return {
+				id: crypto.randomUUID(),
+				tipo,
+				tareaId: tarea.id,
+				texto: `${tarea.proveedor.nombre} ${queSucedio}: ${elDano(tarea)}. Puede llamarlo o cambiar de proveedor.`
+			};
+		}
+		function paraOperar(administradorId, tareaId, operacion) {
+			alDia();
+			const tarea = buscar(tareaId, (c) => c.administradorId === administradorId);
+			if (!VALE_DESDE[operacion].includes(tarea.estado)) throw new TransicionInvalida$2(tarea.estado, operacion);
+			return tarea;
+		}
+		return {
+			recibirReporte(entrante) {
+				alDia();
+				if (!conjuntos.some((c) => c.id === entrante.conjuntoId)) throw new NoEncontrado$2();
+				const reporte = {
+					zona: texto$2(entrante.zona, "la zona"),
+					descripcion: texto$2(entrante.descripcion, "la descripción"),
+					reportante: contacto(entrante.reportante, "quien reporta")
+				};
+				const categoria$1 = categoria(entrante.categoria);
+				const abierta = tareas.find((t) => categoria$1 !== "otro" && t.estado !== "Cerrada" && t.conjuntoId === entrante.conjuntoId && t.categoria === categoria$1 && normalizarZona(t.zona) === normalizarZona(reporte.zona));
+				if (abierta) {
+					abierta.reportes.push(reporte);
+					if (abierta.estado === "Hecha") {
+						const avisoNo = noQuedoBien(abierta, reporte.reportante, reporte.descripcion);
+						return {
+							tarea: copia(abierta),
+							esNueva: false,
+							aviso: avisoNo
+						};
+					}
+					return {
+						tarea: copia(abierta),
+						esNueva: false
+					};
+				}
+				const tarea = {
+					id: crypto.randomUUID(),
+					conjuntoId: entrante.conjuntoId,
+					zona: reporte.zona,
+					categoria: categoria$1,
+					descripcion: reporte.descripcion,
+					estado: "Reportada",
+					reportes: [reporte],
+					motivosRojo: [],
+					preguntasPendientes: false,
+					tambienPreguntaron: [],
+					residenteEsperaRespuesta: false,
+					respuestasDeLaRonda: [],
+					noTrasElCierre: []
+				};
+				tareas.push(tarea);
+				return {
+					tarea: copia(tarea),
+					esNueva: true
+				};
+			},
+			asignar(administradorId, tareaId, proveedor) {
+				const tarea = paraOperar(administradorId, tareaId, "asignar");
+				const fijo = proveedoresFijos.find((p) => p.conjuntoId === tarea.conjuntoId && p.categoria === tarea.categoria);
+				const elegido = proveedor ?? fijo?.proveedor;
+				if (!elegido) throw new DatoInvalido$2("Esta categoría no tiene proveedor fijo: escoja uno");
+				tarea.proveedor = contacto(elegido, "el proveedor");
+				tarea.estado = "Asignada";
+				delete tarea.fechaVisita;
+				tarea.plazo = tarea.motivosRojo.includes("no quedó bien") ? void 0 : {
+					tipo: "sin respuesta",
+					venceEn: sumarHoras(ahora(), 24)
+				};
+				const mensaje = {
+					para: tarea.proveedor.telefono,
+					texto: `Hola, ${tarea.proveedor.nombre}. ¿Qué día puede venir a revisar este daño? ${elDano(tarea)}. Por favor responda con la fecha de visita.`
+				};
+				return {
+					tarea: copia(tarea),
+					mensaje
+				};
+			},
+			programar(administradorId, tareaId, fechaVisita) {
+				const tarea = paraOperar(administradorId, tareaId, "registrar la fecha de");
+				if (!esFechaDeCalendario$1(fechaVisita)) throw new DatoInvalido$2(`La fecha "${fechaVisita}" no es válida`);
+				if (fechaVisita < hoyEnCali$1(reloj.ahora())) throw new DatoInvalido$2(`La fecha "${fechaVisita}" ya pasó`);
+				tarea.fechaVisita = fechaVisita;
+				tarea.estado = "Programada";
+				tarea.motivosRojo = [];
+				delete tarea.avisoNo;
+				tarea.plazo = {
+					tipo: "no llegó",
+					venceEn: finDelDia(fechaVisita)
+				};
+				return copia(tarea);
+			},
+			marcarHecha(administradorId, tareaId, foto) {
+				const tarea = paraOperar(administradorId, tareaId, "marcar Hecha");
+				tarea.foto = texto$2(foto, "la foto del arreglo");
+				tarea.estado = "Hecha";
+				tarea.motivosRojo = [];
+				tarea.plazo = void 0;
+				tarea.hechaEn = ahora();
+				tarea.respuestasDeLaRonda = [];
+				const preguntas = tarea.reportes.filter((r, i) => tarea.reportes.findIndex((otro) => otro.reportante.telefono === r.reportante.telefono) === i).map((r) => ({
+					para: r.reportante.telefono,
+					texto: `Hola, ${r.reportante.nombre}. ¿Quedó bien el arreglo? ${elDano(tarea)}. Responda sí o no.`
+				}));
+				return {
+					tarea: copia(tarea),
+					preguntas
+				};
+			},
+			responderArreglo(conjuntoId, tareaId, telefono, quedoBien, extra) {
+				alDia();
+				const tarea = buscar(tareaId, (c) => c.id === conjuntoId);
+				const normalizado = normalizarTelefono$1(telefono);
+				const comentario = extra?.comentario?.trim();
+				const quien = tarea.reportes.find((r) => r.reportante.telefono === normalizado)?.reportante;
+				if (!quien) {
+					if (normalizado === void 0) return {};
+					const cuando = new Date(ahora()).toISOString();
+					let linea = tarea.tambienPreguntaron.find((l) => l.telefono === normalizado);
+					if (!linea) tarea.tambienPreguntaron.push(linea = {
+						telefono: normalizado,
+						veces: 0,
+						ultimaVez: cuando
+					});
+					linea.veces += 1;
+					linea.ultimaVez = cuando;
+					linea.esperaDesde ??= cuando;
+					const nombre = extra?.nombre?.trim();
+					if (nombre) linea.nombre = nombre;
+					return {};
+				}
+				if (tarea.estado === "Cerrada" && !quedoBien) {
+					const cuando = new Date(ahora()).toISOString();
+					const previa = tarea.noTrasElCierre.find((l) => l.telefono === quien.telefono);
+					if (previa) {
+						previa.veces += 1;
+						previa.ultimaVez = cuando;
+						return {};
+					}
+					tarea.noTrasElCierre.push({
+						telefono: quien.telefono,
+						nombre: quien.nombre,
+						veces: 1,
+						ultimaVez: cuando
+					});
+					return { aviso: aviso(tarea, quien, "La tarea ya estaba cerrada; revise si hay que llamar otra vez al proveedor.", comentario) };
+				}
+				if (tarea.motivosRojo.includes("no quedó bien")) {
+					const cuando = new Date(ahora()).toISOString();
+					const linea = {
+						telefono: quien.telefono,
+						nombre: quien.nombre,
+						quedoBien,
+						cuando
+					};
+					if (comentario) linea.comentario = comentario;
+					const i = tarea.respuestasDeLaRonda.findIndex((r) => r.telefono === quien.telefono);
+					if (i === -1) tarea.respuestasDeLaRonda.push(linea);
+					else tarea.respuestasDeLaRonda[i] = linea;
+					return {};
+				}
+				if (tarea.estado !== "Hecha") return {};
+				if (quedoBien) {
+					tarea.estado = "Cerrada";
+					return {};
+				}
+				return { aviso: noQuedoBien(tarea, quien, comentario) };
+			},
+			yaLeRespondi(administradorId, tareaId, telefono) {
+				alDia();
+				const tarea = buscar(tareaId, (c) => c.administradorId === administradorId);
+				const normalizado = normalizarTelefono$1(telefono);
+				const linea = tarea.tambienPreguntaron.find((l) => l.telefono === normalizado);
+				if (!linea) throw new NoEncontrado$2();
+				delete linea.esperaDesde;
+				return copia(tarea);
+			},
+			revisarPlazos() {
+				alDia();
+				const grupos = /* @__PURE__ */ new Map();
+				const grupoDe = (tarea) => {
+					const administradorId = conjuntoDe(tarea).administradorId;
+					if (!grupos.has(administradorId)) grupos.set(administradorId, {
+						administradorId,
+						recordatorios: [],
+						avisos: [],
+						preguntas: [],
+						cierres: []
+					});
+					return grupos.get(administradorId);
+				};
+				for (const tarea of tareas) {
+					if (tarea.cierreSinInformar) {
+						tarea.cierreSinInformar = false;
+						grupoDe(tarea).cierres.push({
+							tareaId: tarea.id,
+							texto: `Se cerró sola porque nadie dijo que no quedó bien en 48 horas: ${elDano(tarea)}.`
+						});
+					}
+					const no = tarea.avisoNo;
+					if (no && !no.salio && tarea.estado === "Asignada" && ahora() >= no.venceEn) {
+						no.salio = true;
+						const texto = `${elDano(tarea)} sigue sin fecha de visita desde que ${no.nombre} dijo que no quedó bien. Registre una fecha con ${tarea.proveedor.nombre} o cambie de proveedor.`;
+						grupoDe(tarea).avisos.push({
+							id: crypto.randomUUID(),
+							tipo: "no quedó bien",
+							tareaId: tarea.id,
+							texto
+						});
+					}
+					const plazo = tarea.plazo;
+					if (!plazo || !vencido(tarea)) continue;
+					if (plazo.recordatorioSalioEn === void 0) {
+						plazo.recordatorioSalioEn = ahora();
+						grupoDe(tarea).recordatorios.push(recordatorio(tarea, plazo.tipo));
+					} else if (!plazo.avisoSalio && ahora() >= sumarHoras(plazo.recordatorioSalioEn, 24)) {
+						plazo.avisoSalio = true;
+						grupoDe(tarea).avisos.push(avisoDePlazo(tarea, plazo.tipo));
+					}
+				}
+				return [...grupos.values()];
+			},
+			tareasDe(administradorId, conjuntoId) {
+				alDia();
+				const suyos = conjuntos.filter((c) => c.administradorId === administradorId && (conjuntoId === void 0 || c.id === conjuntoId)).map((c) => c.id);
+				if (suyos.length === 0 && conjuntoId !== void 0) throw new NoEncontrado$2();
+				return tareas.filter((t) => suyos.includes(t.conjuntoId)).map(copia);
+			}
+		};
+	}
+	//#endregion
+	//#region ../../home/user/quorum/src/obras/errores.ts
+	/** El mismo error para lo que no existe y para lo que es de otro administrador. */
+	var NoEncontrado$1 = class extends Error {
+		constructor() {
+			super("no encontrado");
+			this.name = "NoEncontrado";
+		}
+	};
+	var TransicionInvalida$1 = class extends Error {
+		estado;
+		constructor(estado, operacion, sobre = "una obra") {
+			super(`No se puede ${operacion} ${sobre} en estado ${estado}`);
+			this.estado = estado;
+			this.name = "TransicionInvalida";
+		}
+	};
+	var DatoInvalido$1 = class extends Error {
+		constructor(mensaje) {
+			super(mensaje);
+			this.name = "DatoInvalido";
+		}
+	};
+	//#endregion
+	//#region ../../home/user/quorum/src/obras/reglas.ts
+	/** Desde qué estados vale cada operación; lo demás es transición inválida. Las filas de plata las usa 002c. */
+	const VALE_EN$1 = {
+		"cambiar las condiciones de": ["En curso"],
+		"cambiar los hitos de": ["En curso"],
+		"marcar terminada": ["En curso"],
+		"registrar un cobro de": ["En curso", "Terminada"],
+		"anular un cobro de": ["En curso", "Terminada"],
+		"registrar un cobro adicional de": ["En curso"],
+		"resolver un cobro adicional de": ["En curso", "Terminada"]
+	};
+	//#endregion
+	//#region ../../home/user/quorum/src/obras/plata.ts
+	/** Deja al día lo que se deduce de los cobros: no cuenta los anulados. */
+	function recalcular(obra) {
+		obra.cobrado = obra.cobros.filter((c) => c.estado === "Registrado").reduce((suma, c) => suma + c.monto, 0);
+		obra.porCobrar = obra.valorAprobado - obra.cobrado;
+		obra.adicionalesPendientes = obra.cobrosAdicionales.filter((a) => a.estado === "Pendiente");
+	}
+	//#endregion
+	//#region ../../home/user/quorum/src/obras/fechas.ts
+	const CINCO_HORAS_MS = 18e6;
+	/** El "hoy" de Cali (AAAA-MM-DD). Colombia está en UTC-5 todo el año, sin horario de verano; no usa la zona del servidor. */
+	function hoyEnCali(ahora) {
+		return (/* @__PURE__ */ new Date(ahora.getTime() - CINCO_HORAS_MS)).toISOString().slice(0, 10);
+	}
+	//#endregion
+	//#region ../../home/user/quorum/src/obras/validar.ts
+	const MAX_TEXTO = 200;
+	const COLOMBIANO = /^(3\d{9}|60\d{8})$/;
+	function normalizarTelefono(texto) {
+		const limpio = texto.replace(/[\s\-.()]/g, "");
+		const internacional = limpio.startsWith("+");
+		const digitos = internacional ? limpio.slice(1) : limpio;
+		if (!/^\d+$/.test(digitos)) return void 0;
+		if (digitos.startsWith("57") && (internacional || digitos.length === 12)) return COLOMBIANO.test(digitos.slice(2)) ? `+${digitos}` : void 0;
+		if (internacional) return digitos.length >= 8 && digitos.length <= 15 ? `+${digitos}` : void 0;
+		return COLOMBIANO.test(digitos) ? `+57${digitos}` : void 0;
+	}
+	function esFechaDeCalendario(fecha) {
+		const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha);
+		if (!partes) return false;
+		const [, anio, mes, dia] = partes.map(Number);
+		const enUtc = new Date(Date.UTC(anio, mes - 1, dia));
+		return enUtc.getUTCFullYear() === anio && enUtc.getUTCMonth() === mes - 1 && enUtc.getUTCDate() === dia;
+	}
+	/** Una sola regla para todos los textos: sin espacios a los lados, no vacío y de hasta 200 caracteres. */
+	function texto$1(valor, campo) {
+		const limpio = typeof valor === "string" ? valor.trim() : "";
+		if (limpio === "") throw new DatoInvalido$1(`Falta ${campo}`);
+		if (limpio.length > MAX_TEXTO) throw new DatoInvalido$1(`${campo} es muy largo (hasta ${MAX_TEXTO} letras)`);
+		return limpio;
+	}
+	/** Texto que puede faltar: ausente, vacío o solo espacios queda vacío. */
+	function textoOpcional$1(valor, campo) {
+		if (valor === void 0 || typeof valor === "string" && valor.trim() === "") return "";
+		return texto$1(valor, campo);
+	}
+	/** Un solo validador de montos: pesos enteros, mayores que cero y dentro del máximo seguro. */
+	function monto(valor, campo) {
+		if (typeof valor !== "number" || !Number.isSafeInteger(valor) || valor <= 0) throw new DatoInvalido$1(`${campo} debe ser un número entero de pesos, mayor que cero`);
+		return valor;
+	}
+	function fecha(valor, campo) {
+		if (typeof valor !== "string" || !esFechaDeCalendario(valor)) throw new DatoInvalido$1(`La fecha de ${campo} no es válida`);
+		return valor;
+	}
+	/** Fecha de calendario que no es anterior a hoy en Cali; hoy sí se acepta. */
+	function fechaDesdeHoy(valor, campo, ahora) {
+		const ok = fecha(valor, campo);
+		if (ok < hoyEnCali(ahora)) throw new DatoInvalido$1(`La fecha de ${campo} ya pasó`);
+		return ok;
+	}
+	/** Fecha de calendario que no es posterior a hoy en Cali; hoy sí se acepta. */
+	function fechaHastaHoy(valor, campo, ahora) {
+		const ok = fecha(valor, campo);
+		if (ok > hoyEnCali(ahora)) throw new DatoInvalido$1(`La fecha de ${campo} es posterior a hoy`);
+		return ok;
+	}
+	function proveedor(valor) {
+		const telefono = typeof valor?.telefono === "string" ? normalizarTelefono(valor.telefono) : void 0;
+		if (!telefono) throw new DatoInvalido$1("El teléfono del proveedor no es válido");
+		return {
+			nombre: texto$1(valor.nombre, "el nombre del proveedor"),
+			telefono
+		};
+	}
+	//#endregion
+	//#region ../../home/user/quorum/src/obras/tipos.ts
+	const MOTIVO_ENTREGA = "pasó la fecha de entrega";
+	const motivoHitoAtrasado = (nombre) => `hito atrasado: ${nombre}`;
+	//#endregion
+	//#region ../../home/user/quorum/src/obras/colores.ts
+	/** Algo está atrasado cuando el "hoy" de Cali (AAAA-MM-DD) es posterior a su fecha. Una obra Terminada no tiene color. */
+	function colorDe(obra, hoy) {
+		if (obra.estado === "Terminada") return { motivos: [] };
+		const motivos = [];
+		const pasoLaEntrega = hoy > obra.fechaEntrega;
+		if (pasoLaEntrega) motivos.push(MOTIVO_ENTREGA);
+		for (const h of obra.hitos) if (!h.listo && h.fechaMeta !== void 0 && hoy > h.fechaMeta) motivos.push(motivoHitoAtrasado(h.nombre));
+		if (pasoLaEntrega) return {
+			color: "Rojo",
+			motivos
+		};
+		return motivos.length > 0 ? {
+			color: "Amarillo",
+			motivos
+		} : { motivos };
+	}
+	//#endregion
+	//#region ../../home/user/quorum/src/obras/obras.ts
+	function crearObras({ reloj, conjuntos: recibidos }) {
+		const conjuntos = recibidos.map((c) => ({ ...c }));
+		const obras = [];
+		const copia = (obra) => structuredClone(obra);
+		const conjuntoDe = (obra) => conjuntos.find((c) => c.id === obra.conjuntoId);
+		/** La obra solo si existe y es de este administrador; si no, siempre el mismo "no encontrado". */
+		function buscar(administradorId, obraId) {
+			const obra = obras.find((o) => o.id === obraId);
+			if (!obra || conjuntoDe(obra).administradorId !== administradorId) throw new NoEncontrado$1();
+			return obra;
+		}
+		function exigirEstado(obra, operacion) {
+			if (!VALE_EN$1[operacion].includes(obra.estado)) throw new TransicionInvalida$1(obra.estado, operacion);
+			return obra;
+		}
+		const paraOperar = (administradorId, obraId, operacion) => exigirEstado(buscar(administradorId, obraId), operacion);
+		/** La obra y su hito: el hito de otra obra no se encuentra, y "no encontrado" va antes que el estado. */
+		function paraHito(administradorId, obraId, hitoId) {
+			const obra = buscar(administradorId, obraId);
+			const hito = obra.hitos.find((h) => h.id === hitoId);
+			if (!hito) throw new NoEncontrado$1();
+			return {
+				obra: exigirEstado(obra, "cambiar los hitos de"),
+				hito
+			};
+		}
+		/** Nombre del hito: texto válido y sin repetir (sin importar mayúsculas) dentro de la obra. */
+		function nombreDeHito(obra, valor, hitoId) {
+			const nombre = texto$1(valor, "el nombre del hito");
+			if (obra.hitos.some((h) => h.id !== hitoId && h.nombre.toLowerCase() === nombre.toLowerCase())) throw new DatoInvalido$1(`Ya hay un hito "${nombre}" en esta obra`);
+			return nombre;
+		}
+		return {
+			registrarObra(administradorId, conjuntoId, datos) {
+				if (!conjuntos.some((c) => c.id === conjuntoId && c.administradorId === administradorId)) throw new NoEncontrado$1();
+				if (typeof datos !== "object" || datos === null) throw new DatoInvalido$1("Faltan los datos de la obra");
+				const valorBase = monto(datos.valorAprobado, "el valor aprobado");
+				const obra = {
+					id: crypto.randomUUID(),
+					conjuntoId,
+					nombre: texto$1(datos.nombre, "el nombre de la obra"),
+					proveedor: proveedor(datos.proveedor),
+					valorBase,
+					valorAprobado: valorBase,
+					fechaEntrega: fechaDesdeHoy(datos.fechaEntrega, "entrega", reloj.ahora()),
+					aprobadoPor: textoOpcional$1(datos.aprobadoPor, "quién aprobó"),
+					estado: "En curso",
+					creadaEn: reloj.ahora(),
+					historial: [],
+					hitos: [],
+					cobros: [],
+					cobrosAdicionales: [],
+					cobrado: 0,
+					porCobrar: valorBase,
+					adicionalesPendientes: []
+				};
+				obras.push(obra);
+				return copia(obra);
+			},
+			cambiarCondiciones(administradorId, obraId, cambios) {
+				const obra = paraOperar(administradorId, obraId, "cambiar las condiciones de");
+				const cuando = reloj.ahora();
+				const nuevaEntrega = cambios.fechaEntrega === void 0 ? void 0 : fechaDesdeHoy(cambios.fechaEntrega, "entrega", cuando);
+				const nuevaBase = cambios.valorBase === void 0 ? void 0 : monto(cambios.valorBase, "el valor base");
+				const nuevoAprobado = nuevaBase === void 0 ? void 0 : nuevaBase + (obra.valorAprobado - obra.valorBase);
+				if (nuevoAprobado !== void 0 && nuevoAprobado > Number.MAX_SAFE_INTEGER) throw new DatoInvalido$1("El valor aprobado sería demasiado grande");
+				if (nuevoAprobado !== void 0 && nuevoAprobado < obra.cobrado) throw new DatoInvalido$1("El valor aprobado no puede quedar por debajo de lo ya cobrado");
+				const nuevos = [];
+				if (nuevaEntrega !== void 0) {
+					nuevos.push({
+						campo: "fechaEntrega",
+						antes: obra.fechaEntrega,
+						despues: nuevaEntrega,
+						cuando
+					});
+					obra.fechaEntrega = nuevaEntrega;
+				}
+				if (nuevaBase !== void 0) {
+					nuevos.push({
+						campo: "valorBase",
+						antes: obra.valorBase,
+						despues: nuevaBase,
+						cuando
+					});
+					obra.valorAprobado = nuevoAprobado;
+					obra.valorBase = nuevaBase;
+					recalcular(obra);
+				}
+				obra.historial.push(...nuevos);
+				return copia(obra);
+			},
+			agregarHito(administradorId, obraId, datos) {
+				const obra = paraOperar(administradorId, obraId, "cambiar los hitos de");
+				const hito = {
+					id: crypto.randomUUID(),
+					nombre: nombreDeHito(obra, datos.nombre),
+					listo: false
+				};
+				if (datos.fechaMeta !== void 0) hito.fechaMeta = fecha(datos.fechaMeta, "la meta del hito");
+				obra.hitos.push(hito);
+				return copia(obra);
+			},
+			renombrarHito(administradorId, obraId, hitoId, nombre) {
+				const { obra, hito } = paraHito(administradorId, obraId, hitoId);
+				hito.nombre = nombreDeHito(obra, nombre, hitoId);
+				return copia(obra);
+			},
+			ponerFechaMeta(administradorId, obraId, hitoId, fechaMeta) {
+				const { obra, hito } = paraHito(administradorId, obraId, hitoId);
+				hito.fechaMeta = fecha(fechaMeta, "la meta del hito");
+				return copia(obra);
+			},
+			quitarHito(administradorId, obraId, hitoId) {
+				const { obra } = paraHito(administradorId, obraId, hitoId);
+				obra.hitos = obra.hitos.filter((h) => h.id !== hitoId);
+				return copia(obra);
+			},
+			marcarHito(administradorId, obraId, hitoId) {
+				const { obra, hito } = paraHito(administradorId, obraId, hitoId);
+				if (!hito.listo) {
+					hito.listo = true;
+					hito.listoEn = reloj.ahora();
+				}
+				return copia(obra);
+			},
+			desmarcarHito(administradorId, obraId, hitoId) {
+				const { obra, hito } = paraHito(administradorId, obraId, hitoId);
+				hito.listo = false;
+				delete hito.listoEn;
+				return copia(obra);
+			},
+			marcarTerminada(administradorId, obraId) {
+				const obra = paraOperar(administradorId, obraId, "marcar terminada");
+				obra.estado = "Terminada";
+				obra.terminadaEn = reloj.ahora();
+				return copia(obra);
+			},
+			registrarCobro(administradorId, obraId, datos) {
+				const obra = paraOperar(administradorId, obraId, "registrar un cobro de");
+				if (typeof datos !== "object" || datos === null) throw new DatoInvalido$1("Faltan los datos del cobro");
+				const monto$1 = monto(datos.monto, "el monto del cobro");
+				const fecha = fechaHastaHoy(datos.fecha, "el cobro", reloj.ahora());
+				if (obra.cobrado + monto$1 > obra.valorAprobado) throw new DatoInvalido$1("El cobro pasa el valor aprobado de la obra");
+				obra.cobros.push({
+					id: crypto.randomUUID(),
+					monto: monto$1,
+					fecha,
+					estado: "Registrado"
+				});
+				recalcular(obra);
+				return copia(obra);
+			},
+			anularCobro(administradorId, obraId, cobroId) {
+				const obra = buscar(administradorId, obraId);
+				const cobro = obra.cobros.find((c) => c.id === cobroId);
+				if (!cobro) throw new NoEncontrado$1();
+				exigirEstado(obra, "anular un cobro de");
+				if (cobro.estado === "Anulado") throw new TransicionInvalida$1(cobro.estado, "anular", "un cobro");
+				cobro.estado = "Anulado";
+				cobro.anuladoEn = reloj.ahora();
+				recalcular(obra);
+				return copia(obra);
+			},
+			registrarCobroAdicional(administradorId, obraId, datos) {
+				const obra = paraOperar(administradorId, obraId, "registrar un cobro adicional de");
+				if (typeof datos !== "object" || datos === null) throw new DatoInvalido$1("Faltan los datos del cobro adicional");
+				const monto$2 = monto(datos.monto, "el monto del cobro adicional");
+				const motivo = texto$1(datos.motivo, "el motivo del cobro adicional");
+				const fecha = fechaHastaHoy(datos.fecha, "el cobro adicional", reloj.ahora());
+				if (obra.valorAprobado + monto$2 > Number.MAX_SAFE_INTEGER) throw new DatoInvalido$1("El cobro adicional es demasiado grande");
+				obra.cobrosAdicionales.push({
+					id: crypto.randomUUID(),
+					monto: monto$2,
+					fecha,
+					motivo,
+					estado: "Pendiente"
+				});
+				recalcular(obra);
+				return copia(obra);
+			},
+			resolverCobroAdicional(administradorId, obraId, cobroAdicionalId, aprobado) {
+				const obra = buscar(administradorId, obraId);
+				const adicional = obra.cobrosAdicionales.find((a) => a.id === cobroAdicionalId);
+				if (!adicional) throw new NoEncontrado$1();
+				exigirEstado(obra, "resolver un cobro adicional de");
+				if (adicional.estado !== "Pendiente") throw new TransicionInvalida$1(adicional.estado, "resolver", "un cobro adicional");
+				if (typeof aprobado !== "boolean") throw new DatoInvalido$1("La respuesta debe ser aprobar o rechazar");
+				if (aprobado) {
+					if (obra.valorAprobado + adicional.monto > Number.MAX_SAFE_INTEGER) throw new DatoInvalido$1("El valor aprobado sería demasiado grande");
+					obra.valorAprobado += adicional.monto;
+				}
+				adicional.estado = aprobado ? "Aprobado" : "Rechazado";
+				adicional.resueltoEn = reloj.ahora();
+				recalcular(obra);
+				return copia(obra);
+			},
+			obrasDe(administradorId, conjuntoId) {
+				const suyos = conjuntos.filter((c) => c.administradorId === administradorId && (conjuntoId === void 0 || c.id === conjuntoId)).map((c) => c.id);
+				if (suyos.length === 0 && conjuntoId !== void 0) throw new NoEncontrado$1();
+				const hoy = hoyEnCali(reloj.ahora());
+				return obras.filter((o) => suyos.includes(o.conjuntoId)).map((o) => {
+					const { color, motivos } = colorDe(o, hoy);
+					return {
+						...copia(o),
+						...color && { color },
+						motivosColor: motivos
+					};
+				});
+			}
+		};
+	}
+	//#endregion
+	//#region ../../home/user/quorum/src/solicitudes/calendario.ts
+	const DIA_MS = 864e5;
+	const aMs = (fecha) => {
+		const [anio, mes, dia] = fecha.split("-").map(Number);
+		return Date.UTC(anio, mes - 1, dia);
+	};
+	const aTexto = (ms) => new Date(ms).toISOString().slice(0, 10);
+	const sumarDias = (fecha, dias) => aTexto(aMs(fecha) + dias * DIA_MS);
+	const diaDeLaSemana = (fecha) => new Date(aMs(fecha)).getUTCDay();
+	/** Se pasa al lunes siguiente; si ya es lunes se queda (Ley 51 de 1983). */
+	const alLunes = (fecha) => sumarDias(fecha, (8 - diaDeLaSemana(fecha)) % 7);
+	/** Domingo de Pascua (Gauss/Meeus, calendario gregoriano). */
+	function pascua(anio) {
+		const a = anio % 19;
+		const b = Math.floor(anio / 100);
+		const c = anio % 100;
+		const d = Math.floor(b / 4);
+		const e = b % 4;
+		const f = Math.floor((b + 8) / 25);
+		const g = Math.floor((b - f + 1) / 3);
+		const h = (19 * a + b - d - g + 15) % 30;
+		const i = Math.floor(c / 4);
+		const k = c % 4;
+		const l = (32 + 2 * e + 2 * i - h - k) % 7;
+		const m = Math.floor((a + 11 * h + 22 * l) / 451);
+		const mes = Math.floor((h + l - 7 * m + 114) / 31);
+		const dia = (h + l - 7 * m + 114) % 31 + 1;
+		return aTexto(Date.UTC(anio, mes - 1, dia));
+	}
+	const festivosPorAnio = /* @__PURE__ */ new Map();
+	/** Se calcula una vez por año; `esDiaHabil` lo llama por cada día de un plazo. */
+	function festivosDelAnio(anio) {
+		const guardados = festivosPorAnio.get(anio);
+		if (guardados) return guardados;
+		const en = (mes, dia) => aTexto(Date.UTC(anio, mes - 1, dia));
+		const semanaSanta = pascua(anio);
+		const todos = [
+			en(1, 1),
+			en(5, 1),
+			en(7, 20),
+			en(8, 7),
+			en(12, 8),
+			en(12, 25),
+			...[
+				en(1, 6),
+				en(3, 19),
+				en(6, 29),
+				en(8, 15),
+				en(10, 12),
+				en(11, 1),
+				en(11, 11)
+			].map(alLunes),
+			sumarDias(semanaSanta, -3),
+			sumarDias(semanaSanta, -2),
+			...[
+				39,
+				60,
+				68
+			].map((dias) => alLunes(sumarDias(semanaSanta, dias)))
+		];
+		const calculados = [...new Set(todos)].sort();
+		festivosPorAnio.set(anio, calculados);
+		return calculados;
+	}
+	function esDiaHabil(fecha) {
+		const dia = diaDeLaSemana(fecha);
+		return dia !== 0 && dia !== 6 && !festivosDelAnio(Number(fecha.slice(0, 4))).includes(fecha);
+	}
+	/** La misma fecha si es hábil; si no, el siguiente día hábil (ese día no cuenta para el plazo). */
+	function fechaDeRecibo(fecha) {
+		let recibo = fecha;
+		while (!esDiaHabil(recibo)) recibo = sumarDias(recibo, 1);
+		return recibo;
+	}
+	/** Suma días hábiles sin contar la fecha de partida. */
+	function sumarDiasHabiles(fecha, dias) {
+		let actual = fecha;
+		for (let contados = 0; contados < dias;) {
+			actual = sumarDias(actual, 1);
+			if (esDiaHabil(actual)) contados++;
+		}
+		return actual;
+	}
+	//#endregion
+	//#region ../../home/user/quorum/src/solicitudes/errores.ts
+	/** El mismo error para lo que no existe y para lo que es de otro administrador. */
+	var NoEncontrado = class extends Error {
+		constructor() {
+			super("no encontrado");
+			this.name = "NoEncontrado";
+		}
+	};
+	var TransicionInvalida = class extends Error {
+		estado;
+		constructor(estado, operacion) {
+			super(`No se puede ${operacion} una solicitud en estado ${estado}`);
+			this.estado = estado;
+			this.name = "TransicionInvalida";
+		}
+	};
+	var DatoInvalido = class extends Error {
+		constructor(mensaje) {
+			super(mensaje);
+			this.name = "DatoInvalido";
+		}
+	};
+	//#endregion
+	//#region ../../home/user/quorum/src/solicitudes/consejo.ts
+	/**
+	* Lo único que sale hacia el consejo. Cada campo se copia a mano: lo que no esté aquí (la marca, la fecha límite,
+	* el residente, la descripción) no puede salir por descuido. En orden de llegada.
+	*/
+	function vistaParaElConsejo(solicitudes) {
+		return [...solicitudes].sort((a, b) => a.llegoEn.getTime() - b.llegoEn.getTime()).map((s) => ({
+			numero: s.numero,
+			tipo: s.tipo,
+			estado: s.estado,
+			llegoEl: hoyEnCali(s.llegoEn),
+			...s.respondidaEn && { respondidoEl: hoyEnCali(s.respondidaEn) }
+		}));
+	}
+	//#endregion
+	//#region ../../home/user/quorum/src/solicitudes/prioritarios.ts
+	/** Las marcas de residente prioritario: por conjunto y por teléfono ya normalizado. Solo las ve el administrador. */
+	function crearMarcas() {
+		const porConjunto = /* @__PURE__ */ new Map();
+		return {
+			marcar(conjuntoId, telefono) {
+				porConjunto.set(conjuntoId, (porConjunto.get(conjuntoId) ?? /* @__PURE__ */ new Set()).add(telefono));
+			},
+			quitar(conjuntoId, telefono) {
+				porConjunto.get(conjuntoId)?.delete(telefono);
+			},
+			esta(conjuntoId, telefono) {
+				return porConjunto.get(conjuntoId)?.has(telefono) ?? false;
+			},
+			de(conjuntoId) {
+				return [...porConjunto.get(conjuntoId) ?? []];
+			}
+		};
+	}
+	//#endregion
+	//#region ../../home/user/quorum/src/solicitudes/textos.ts
+	const DIAS = [
+		"domingo",
+		"lunes",
+		"martes",
+		"miércoles",
+		"jueves",
+		"viernes",
+		"sábado"
+	];
+	const MESES = [
+		"enero",
+		"febrero",
+		"marzo",
+		"abril",
+		"mayo",
+		"junio",
+		"julio",
+		"agosto",
+		"septiembre",
+		"octubre",
+		"noviembre",
+		"diciembre"
+	];
+	/** "el martes 15 de diciembre"; con año ("de 2027") solo si no es el año de llegada. */
+	function fechaEnPalabras(fecha, anioDeLlegada) {
+		const [anio, mes, dia] = fecha.split("-").map(Number);
+		const diaDeLaSemana = DIAS[new Date(Date.UTC(anio, mes - 1, dia)).getUTCDay()];
+		const sufijo = anio === anioDeLlegada ? "" : ` de ${anio}`;
+		return `el ${diaDeLaSemana} ${dia} de ${MESES[mes - 1]}${sufijo}`;
+	}
+	function acuse(telefono, numero, fechaRespuesta, anioDeLlegada) {
+		return {
+			para: telefono,
+			texto: `Recibimos su solicitud. Su número de seguimiento es ${numero}. Le responderemos a más tardar ${fechaEnPalabras(fechaRespuesta, anioDeLlegada)}.`
+		};
+	}
+	/** El aviso al administrador a las 24 horas; si ya se respondió, dice que ya se respondió y no que sigue pendiente. */
+	function recordatorio(numero, nombre, conjunto, fechaRespuesta, anioDeLlegada, respondida) {
+		if (respondida) return `Pasaron 24 horas sin respuesta a la solicitud ${numero} de ${nombre} en ${conjunto}. Ya se respondió.`;
+		return `Han pasado 24 horas y la solicitud ${numero} de ${nombre} en ${conjunto} sigue sin respuesta. Debe responderse a más tardar ${fechaEnPalabras(fechaRespuesta, anioDeLlegada)}.`;
+	}
+	//#endregion
+	//#region ../../home/user/quorum/src/solicitudes/recordatorios.ts
+	const VEINTICUATRO_HORAS_MS = 864e5;
+	/**
+	* Los recordatorios no se guardan: se derivan al consultar, así que nunca se repiten.
+	* Es de un prioritario que, a las 24 horas corridas de llegar, no estaba respondida (responder justo a las 24 horas no cuenta).
+	*/
+	function recordatoriosDe(administradorId, solicitudes, conjuntos, ahora) {
+		return solicitudes.filter((s) => s.prioritaria && pasaron24Horas(s, ahora)).map((s) => ({
+			administradorId,
+			conjuntoId: s.conjuntoId,
+			solicitudId: s.id,
+			numero: s.numero,
+			texto: recordatorio(s.numero, s.residente.nombre, conjuntos.find((c) => c.id === s.conjuntoId).nombre, s.fechaRespuesta, Number(hoyEnCali(s.llegoEn).slice(0, 4)), s.respondidaEn !== void 0)
+		}));
+	}
+	function pasaron24Horas(s, ahora) {
+		const limite = s.llegoEn.getTime() + VEINTICUATRO_HORAS_MS;
+		return s.respondidaEn ? s.respondidaEn.getTime() > limite : ahora.getTime() >= limite;
+	}
+	//#endregion
+	//#region ../../home/user/quorum/src/solicitudes/reglas.ts
+	const TIPOS = [
+		"Reparación",
+		"Petición",
+		"Queja o reclamo",
+		"Convivencia",
+		"Sugerencia"
+	];
+	const MAX_TEXTO_LARGO = 2e3;
+	/** En qué estados vale cada operación. */
+	const VALE_EN = {
+		"poner en trámite": ["Recibida"],
+		responder: ["Recibida", "En trámite"]
+	};
+	/** El plazo en días hábiles con el que se registra una solicitud. */
+	function plazoAplicado(configurado) {
+		return configurado ?? 3;
+	}
+	/** El plazo corto nunca llega al normal: lo máximo es el normal menos 1, y mínimo 1. */
+	function topePlazoPrioritario(normal) {
+		return Math.max(normal - 1, 1);
+	}
+	/** El plazo corto con el que se registra la solicitud de un prioritario: el configurado, sin pasar del tope. */
+	function plazoPrioritarioAplicado(normal, configurado) {
+		return Math.min(configurado ?? 2, topePlazoPrioritario(normal));
+	}
+	const CRITERIOS = [
+		(s) => s.estado === "Respondida" ? 1 : 0,
+		(s) => s.prioritaria ? 0 : 1,
+		(s) => s.fechaRespuesta,
+		(s) => s.llegoEn.getTime()
+	];
+	/** El orden de la lista del administrador. Los empates los deshace el orden de registro (el sort es estable). */
+	function compararSolicitudes(a, b) {
+		for (const criterio of CRITERIOS) {
+			const x = criterio(a);
+			const y = criterio(b);
+			if (x < y) return -1;
+			if (x > y) return 1;
+		}
+		return 0;
+	}
+	//#endregion
+	//#region ../../home/user/quorum/src/solicitudes/validar.ts
+	/** Una sola regla para los textos: sin espacios a los lados, no vacío y de hasta `max` caracteres. */
+	function texto(valor, campo, max) {
+		const limpio = typeof valor === "string" ? valor.trim() : "";
+		if (limpio === "") throw new DatoInvalido(`Falta ${campo}`);
+		if (limpio.length > max) throw new DatoInvalido(`Escriba menos en ${campo}: hasta ${max} letras`);
+		return limpio;
+	}
+	/** Texto que puede faltar: ausente, vacío o solo espacios queda vacío. */
+	function textoOpcional(valor, campo, max) {
+		if (valor === void 0 || typeof valor === "string" && valor.trim() === "") return "";
+		if (typeof valor !== "string") throw new DatoInvalido(`Escriba ${campo} como texto`);
+		return texto(valor, campo, max);
+	}
+	function tipo(valor) {
+		if (!TIPOS.some((t) => t === valor)) throw new DatoInvalido("El tipo de solicitud no es válido");
+		return valor;
+	}
+	function telefono(valor) {
+		const normalizado = typeof valor === "string" ? normalizarTelefono$1(valor) : void 0;
+		if (!normalizado) throw new DatoInvalido("El teléfono del residente no es válido");
+		return normalizado;
+	}
+	function plazo(valor) {
+		const dias = valor;
+		if (!Number.isInteger(dias) || dias < 1 || dias > 30) throw new DatoInvalido(`El plazo debe ser un número entero de días hábiles, de 1 a 30`);
+		return dias;
+	}
+	function residente(valor) {
+		if (typeof valor !== "object" || valor === null) throw new DatoInvalido("Faltan los datos del residente");
+	}
+	function datos(valor) {
+		if (typeof valor !== "object" || valor === null) throw new DatoInvalido("Faltan los datos de la solicitud");
+	}
+	function plazoPrioritario(valor, normal) {
+		const dias = valor;
+		const tope = topePlazoPrioritario(normal);
+		if (!Number.isInteger(dias) || dias < 1 || dias > tope) throw new DatoInvalido(`El plazo corto debe ser un número entero de días hábiles, de 1 a ${tope}`);
+		return dias;
+	}
+	//#endregion
+	//#region ../../home/user/quorum/src/solicitudes/solicitudes.ts
+	function crearSolicitudes({ reloj, conjuntos: recibidos }) {
+		const conjuntos = recibidos.map((c) => ({ ...c }));
+		const solicitudes = [];
+		const plazos = /* @__PURE__ */ new Map();
+		const plazosCortos = /* @__PURE__ */ new Map();
+		const marcas = crearMarcas();
+		const vista = (s) => ({
+			...structuredClone(s),
+			vencida: s.estado !== "Respondida" && hoyEnCali(reloj.ahora()) > s.fechaRespuesta
+		});
+		/** El mismo "no encontrado" para lo que no existe y para lo que es de otro administrador. */
+		function conjuntoDe(administradorId, conjuntoId) {
+			const conjunto = conjuntos.find((c) => c.id === conjuntoId && c.administradorId === administradorId);
+			if (!conjunto) throw new NoEncontrado();
+			return conjunto;
+		}
+		/** Lo guardado de todos los conjuntos del administrador, en orden de registro. Un administrador sin conjuntos es "no encontrado". */
+		function suyas(administradorId, conjuntoId) {
+			const suyos = conjuntoId === void 0 ? conjuntos.filter((c) => c.administradorId === administradorId) : [conjuntoDe(administradorId, conjuntoId)];
+			if (suyos.length === 0) throw new NoEncontrado();
+			return solicitudes.filter((s) => suyos.some((c) => c.id === s.conjuntoId));
+		}
+		/** La solicitud, solo si es de este administrador y la operación vale en su estado actual ("no encontrado" va antes). */
+		function paraOperar(administradorId, solicitudId, operacion) {
+			const solicitud = solicitudes.find((s) => s.id === solicitudId);
+			if (!solicitud) throw new NoEncontrado();
+			conjuntoDe(administradorId, solicitud.conjuntoId);
+			if (!VALE_EN[operacion].includes(solicitud.estado)) throw new TransicionInvalida(solicitud.estado, operacion);
+			return solicitud;
+		}
+		return {
+			registrarSolicitud(administradorId, conjuntoId, datos$1) {
+				conjuntoDe(administradorId, conjuntoId);
+				datos(datos$1);
+				const tipo$1 = tipo(datos$1.tipo);
+				residente(datos$1.residente);
+				const r = datos$1.residente;
+				const residente$1 = {
+					nombre: texto(r.nombre, "el nombre del residente", 200),
+					telefono: telefono(r.telefono),
+					torre: textoOpcional(r.torre, "la torre", 200),
+					apartamento: textoOpcional(r.apartamento, "el apartamento", 200)
+				};
+				const descripcion = texto(datos$1.descripcion, "la descripción", MAX_TEXTO_LARGO);
+				const llegoEn = reloj.ahora();
+				const llegada = hoyEnCali(llegoEn);
+				const anio = llegada.slice(0, 4);
+				const consecutivo = solicitudes.filter((s) => s.conjuntoId === conjuntoId && s.numero.startsWith(`${anio}-`)).length + 1;
+				const numero = `${anio}-${String(consecutivo).padStart(3, "0")}`;
+				const normal = plazoAplicado(plazos.get(conjuntoId));
+				const prioritaria = marcas.esta(conjuntoId, residente$1.telefono);
+				const plazo = prioritaria ? plazoPrioritarioAplicado(normal, plazosCortos.get(conjuntoId)) : normal;
+				const fechaRespuesta = sumarDiasHabiles(fechaDeRecibo(llegada), plazo);
+				const guardada = {
+					id: crypto.randomUUID(),
+					conjuntoId,
+					numero,
+					tipo: tipo$1,
+					residente: residente$1,
+					descripcion,
+					estado: "Recibida",
+					llegoEn,
+					fechaRespuesta,
+					prioritaria,
+					acuse: acuse(residente$1.telefono, numero, fechaRespuesta, Number(anio))
+				};
+				solicitudes.push(guardada);
+				return vista(guardada);
+			},
+			solicitudesDe(administradorId, conjuntoId) {
+				return suyas(administradorId, conjuntoId).map(vista).sort(compararSolicitudes);
+			},
+			configurarPlazo(administradorId, conjuntoId, dias) {
+				conjuntoDe(administradorId, conjuntoId);
+				plazos.set(conjuntoId, plazo(dias));
+			},
+			plazosDe(administradorId, conjuntoId) {
+				conjuntoDe(administradorId, conjuntoId);
+				const normal = plazoAplicado(plazos.get(conjuntoId));
+				return {
+					plazo: normal,
+					plazoPrioritario: plazoPrioritarioAplicado(normal, plazosCortos.get(conjuntoId))
+				};
+			},
+			marcarPrioritario(administradorId, conjuntoId, telefono$2) {
+				conjuntoDe(administradorId, conjuntoId);
+				marcas.marcar(conjuntoId, telefono(telefono$2));
+			},
+			quitarPrioritario(administradorId, conjuntoId, telefono$1) {
+				conjuntoDe(administradorId, conjuntoId);
+				marcas.quitar(conjuntoId, telefono(telefono$1));
+			},
+			prioritariosDe(administradorId, conjuntoId) {
+				conjuntoDe(administradorId, conjuntoId);
+				return marcas.de(conjuntoId);
+			},
+			configurarPlazoPrioritario(administradorId, conjuntoId, dias) {
+				conjuntoDe(administradorId, conjuntoId);
+				plazosCortos.set(conjuntoId, plazoPrioritario(dias, plazoAplicado(plazos.get(conjuntoId))));
+			},
+			recordatoriosDe(administradorId) {
+				return recordatoriosDe(administradorId, suyas(administradorId), conjuntos, reloj.ahora());
+			},
+			vistaParaElConsejo(administradorId, conjuntoId) {
+				conjuntoDe(administradorId, conjuntoId);
+				return vistaParaElConsejo(solicitudes.filter((s) => s.conjuntoId === conjuntoId));
+			},
+			ponerEnTramite(administradorId, solicitudId) {
+				const solicitud = paraOperar(administradorId, solicitudId, "poner en trámite");
+				solicitud.estado = "En trámite";
+				return vista(solicitud);
+			},
+			responder(administradorId, solicitudId, texto$3) {
+				const solicitud = paraOperar(administradorId, solicitudId, "responder");
+				const limpio = texto(texto$3, "la respuesta", MAX_TEXTO_LARGO);
+				solicitud.estado = "Respondida";
+				solicitud.respondidaEn = reloj.ahora();
+				solicitud.respuesta = {
+					para: solicitud.residente.telefono,
+					texto: limpio
+				};
+				return vista(solicitud);
+			}
+		};
+	}
+	//#endregion
+	exports.CATEGORIAS = CATEGORIAS;
+	exports.TIPOS = TIPOS;
+	exports.crearObras = crearObras;
+	exports.crearSolicitudes = crearSolicitudes;
+	exports.crearTareasOperativas = crearTareasOperativas;
+	exports.fechaEnPalabras = fechaEnPalabras;
+	return exports;
+})({});
+</script>
+<script>{
+const { crearTareasOperativas, crearObras, crearSolicitudes, fechaEnPalabras, TIPOS, CATEGORIAS } = Quorum;
+const ADMIN = 'adm-gloria';
+const CONJUNTOS = [
+  { id: 'altos', nombre: 'Altos del Río', administradorId: ADMIN },
+  { id: 'arboleda', nombre: 'La Arboleda', administradorId: ADMIN },
+  { id: 'portal', nombre: 'Portal del Bosque', administradorId: ADMIN },
+];
+const nombreConjunto = (id) => CONJUNTOS.find((c) => c.id === id)?.nombre ?? id;
+
+// Reloj simulado: la demo puede adelantar el tiempo para ver vencer los plazos.
+let ms = 0;
+const reloj = { ahora: () => new Date(ms) };
+const fijar = (iso) => { ms = new Date(iso + '-05:00').getTime(); };
+
+const tareas = crearTareasOperativas({
+  reloj, conjuntos: CONJUNTOS,
+  proveedoresFijos: [
+    { conjuntoId: 'altos', categoria: 'eléctrico', proveedor: { nombre: 'Hernán, electricista', telefono: '3104567890' } },
+    { conjuntoId: 'altos', categoria: 'plomería', proveedor: { nombre: 'Plomería Ríos', telefono: '3157778899' } },
+    { conjuntoId: 'arboleda', categoria: 'bomba', proveedor: { nombre: 'Bombas del Valle', telefono: '3201112233' } },
+    { conjuntoId: 'portal', categoria: 'ascensor', proveedor: { nombre: 'Ascensores Cali', telefono: '6023334455' } },
+  ],
+});
+const obras = crearObras({ reloj, conjuntos: CONJUNTOS });
+const solicitudes = crearSolicitudes({ reloj, conjuntos: CONJUNTOS });
+
+const bandeja = []; // lo que Quorum deja listo para enviar o avisa a Gloria
+const nombreDe = (para) => {
+  if (!String(para).startsWith('+')) return para;
+  for (const t of tareas.tareasDe(ADMIN)) {
+    if (t.proveedor?.telefono === para) return t.proveedor.nombre;
+    const r = t.reportes.find((x) => x.reportante.telefono === para); if (r) return r.reportante.nombre;
+  }
+  return para;
+};
+const anotar = (tipo, para, texto) => bandeja.unshift({ cuando: ms, tipo, para: nombreDe(para), texto });
+const revisar = () => {
+  for (const g of tareas.revisarPlazos()) {
+    g.recordatorios.forEach((r) => anotar('whatsapp', r.para, r.texto));
+    g.avisos.forEach((a) => anotar('aviso', 'Gloria', a.texto));
+    g.preguntas.forEach((p) => anotar('whatsapp', p.para, p.texto));
+    g.cierres.forEach((c) => anotar('aviso', 'Gloria', c.texto));
+  }
+};
+const yaAvisadas = new Set();
+const revisarSolicitudes = () => {
+  for (const r of solicitudes.recordatoriosDe(ADMIN)) {
+    const k = r.solicitudId + r.texto;
+    if (!yaAvisadas.has(k)) { yaAvisadas.add(k); anotar('aviso', 'Gloria', r.texto); }
+  }
+};
+
+// ---------- Datos de ejemplo, creados con la lógica real ----------
+fijar('2026-11-20T09:00:00');
+const salon = obras.registrarObra(ADMIN, 'altos', { nombre: 'Remodelación del salón social', proveedor: { nombre: 'Obras Martínez', telefono: '3187654321' }, valorAprobado: 18000000, fechaEntrega: '2026-12-20', aprobadoPor: 'Consejo, acta 11' });
+for (const h of [['Demolición', '2026-11-28'], ['Pisos y enchapes', '2026-12-05'], ['Pintura y entrega', '2026-12-18']]) obras.agregarHito(ADMIN, salon.id, { nombre: h[0], fechaMeta: h[1] });
+const terraza = obras.registrarObra(ADMIN, 'arboleda', { nombre: 'Impermeabilización de la terraza, Torre 2', proveedor: { nombre: 'Techos Seguros', telefono: '3009876543' }, valorAprobado: 9500000, fechaEntrega: '2026-12-07', aprobadoPor: 'Asamblea 2026' });
+for (const h of [['Limpieza de la placa', '2026-11-25'], ['Manto y sellado', '2026-12-03']]) obras.agregarHito(ADMIN, terraza.id, { nombre: h[0], fechaMeta: h[1] });
+const luces = obras.registrarObra(ADMIN, 'portal', { nombre: 'Luces nuevas en el parqueadero', proveedor: { nombre: 'Eléctricos JR', telefono: '3112223344' }, valorAprobado: 4200000, fechaEntrega: '2027-01-15' });
+for (const h of [['Compra de materiales', '2026-12-15'], ['Instalación', '2027-01-10']]) obras.agregarHito(ADMIN, luces.id, { nombre: h[0], fechaMeta: h[1] });
+fijar('2026-11-28T16:00:00');
+obras.marcarHito(ADMIN, salon.id, obras.obrasDe(ADMIN, 'altos')[0].hitos[0].id);
+obras.registrarCobro(ADMIN, salon.id, { monto: 6000000, fecha: '2026-11-28' });
+obras.marcarHito(ADMIN, terraza.id, obras.obrasDe(ADMIN, 'arboleda')[0].hitos[0].id);
+obras.registrarCobro(ADMIN, terraza.id, { monto: 4750000, fecha: '2026-11-28' });
+
+fijar('2026-12-01T10:00:00');
+solicitudes.registrarSolicitud(ADMIN, 'altos', { tipo: 'Petición', residente: { nombre: 'Jorge Castaño', telefono: '3165550101', torre: '1', apartamento: '204' }, descripcion: 'Pide copia del acta de la última asamblea.' });
+fijar('2026-12-05T08:00:00');
+const ascensor = tareas.recibirReporte({ conjuntoId: 'portal', zona: 'Ascensor Torre 1', categoria: 'ascensor', descripcion: 'La puerta del ascensor no cierra', reportante: { nombre: 'Pedro Lozano', telefono: '3176660202' } }).tarea;
+tareas.asignar(ADMIN, ascensor.id);
+tareas.programar(ADMIN, ascensor.id, '2026-12-06');
+fijar('2026-12-06T15:00:00');
+tareas.marcarHecha(ADMIN, ascensor.id, 'foto-ascensor.jpg');
+fijar('2026-12-07T10:00:00');
+solicitudes.registrarSolicitud(ADMIN, 'altos', { tipo: 'Queja o reclamo', residente: { nombre: 'Marta Ruiz', telefono: '3123334455', torre: '2', apartamento: '301' }, descripcion: 'Ruido del local 4 hasta la 1 de la mañana, varios fines de semana.' });
+fijar('2026-12-08T08:00:00');
+const bombillo = tareas.recibirReporte({ conjuntoId: 'altos', zona: 'Torre 3, pasillo piso 5', categoria: 'eléctrico', descripcion: 'Bombillo dañado, el pasillo queda oscuro', reportante: { nombre: 'Luz Gómez', telefono: '3001234567' } }).tarea;
+anotar('whatsapp', 'Hernán, electricista', tareas.asignar(ADMIN, bombillo.id).mensaje.texto);
+fijar('2026-12-09T08:30:00'); revisar();
+fijar('2026-12-09T09:00:00');
+const bomba = tareas.recibirReporte({ conjuntoId: 'arboleda', zona: 'Cuarto de bombas', categoria: 'bomba', descripcion: 'La bomba de agua suena muy duro', reportante: { nombre: 'Celador Arboleda', telefono: '3019998877' } }).tarea;
+anotar('whatsapp', 'Bombas del Valle', tareas.asignar(ADMIN, bomba.id).mensaje.texto);
+tareas.programar(ADMIN, bomba.id, '2026-12-11');
+fijar('2026-12-09T14:00:00');
+const fuga = tareas.recibirReporte({ conjuntoId: 'altos', zona: 'Portería', categoria: 'plomería', descripcion: 'Fuga en el lavamanos del baño', reportante: { nombre: 'Portero Altos', telefono: '3145556677' } }).tarea;
+tareas.asignar(ADMIN, fuga.id); tareas.programar(ADMIN, fuga.id, '2026-12-09');
+fijar('2026-12-09T17:00:00');
+tareas.marcarHecha(ADMIN, fuga.id, 'foto-lavamanos.jpg').preguntas.forEach((p) => anotar('whatsapp', p.para, p.texto));
+fijar('2026-12-10T08:00:00');
+solicitudes.registrarSolicitud(ADMIN, 'arboleda', { tipo: 'Reparación', residente: { nombre: 'Ana Restrepo', telefono: '3189990011', torre: '4', apartamento: '502' }, descripcion: 'Filtración en el techo del baño cuando llueve.' });
+fijar('2026-12-10T09:00:00'); revisar(); revisarSolicitudes();
+
+// ---------- Utilidades de pantalla ----------
+const ICONOS = {"house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","hammer":"<path d=\"m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9\"/><path d=\"m18 15 4-4\"/><path d=\"m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5\"/>","wrench":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>","inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>","sun-moon":"<path d=\"M12 2v2\"/><path d=\"M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715\"/><path d=\"M16 12a4 4 0 0 0-4-4\"/><path d=\"m19 5-1.256 1.256\"/><path d=\"M20 12h2\"/>","send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","camera":"<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>","message-circle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>","fast-forward":"<path d=\"M12 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 12 18z\"/><path d=\"M2 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 2 18z\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>"};
+const ic = (n, t = 22) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[n]}</svg>`;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ETQ = { rojo: 'triangle-alert', amarillo: 'clock', verde: 'check', neutra: 'users' };
+const etiqueta = (color, texto) => `<span class="q-etiqueta ${color}">${ic(ETQ[color], 20)} ${esc(texto)}</span>`;
+const plata = (n) => '$' + Math.round(n).toLocaleString('es-CO');
+const hoy = () => new Date(ms - 5 * 3600000).toISOString().slice(0, 10);
+const enPalabras = (f) => fechaEnPalabras(f, Number(hoy().slice(0, 4)));
+const horaCali = (t) => new Date(t).toLocaleString('es-CO', { timeZone: 'America/Bogota', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+const sumarDias = (f, d) => { const x = new Date(f + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };
+
+const PASOS = ['Reportada', 'Asignada', 'Programada', 'Hecha', 'Cerrada'];
+const colorTarea = (t) => t.motivosRojo.length ? 'rojo' : t.estado === 'Cerrada' ? 'verde' : t.estado === 'Reportada' ? 'amarillo' : null;
+const textoTarea = (t) => t.motivosRojo.length ? ({ 'sin respuesta': 'Proveedor sin responder', 'no llegó': 'El proveedor no llegó', 'no quedó bien': 'No quedó bien' }[t.motivosRojo[0]]) : t.estado === 'Cerrada' ? 'Cerrada' : t.estado === 'Reportada' ? 'Sin proveedor' : null;
+const colorSolicitud = (s) => s.estado === 'Respondida' ? 'verde' : s.vencida ? 'rojo' : s.fechaRespuesta <= sumarDias(hoy(), 2) ? 'amarillo' : null;
+const textoSolicitud = (s) => s.estado === 'Respondida' ? 'Respondida' : s.vencida ? 'Vencida' : s.fechaRespuesta <= sumarDias(hoy(), 2) ? 'Vence pronto' : 'A tiempo';
+
+function resumen(conjuntoId) {
+  const ts = tareas.tareasDe(ADMIN, conjuntoId).filter((t) => t.estado !== 'Cerrada');
+  const os = obras.obrasDe(ADMIN, conjuntoId).filter((o) => o.estado === 'En curso' && o.color);
+  const ss = solicitudes.solicitudesDe(ADMIN, conjuntoId).filter((s) => s.estado !== 'Respondida');
+  const rojo = ts.some((t) => t.motivosRojo.length) || os.some((o) => o.color === 'Rojo') || ss.some((s) => s.vencida);
+  const pendientes = ts.length + os.length + ss.length;
+  return { pendientes, estado: rojo ? 'rojo' : pendientes ? 'amarillo' : 'verde' };
+}
+
+function loPrimero() {
+  const t = tareas.tareasDe(ADMIN).find((x) => x.motivosRojo.length);
+  if (t) return { texto: `${t.descripcion} — ${t.zona}, ${nombreConjunto(t.conjuntoId)}`, ir: 'danos' };
+  const o = obras.obrasDe(ADMIN).find((x) => x.color === 'Rojo');
+  if (o) return { texto: `${o.nombre} pasó la fecha de entrega — ${nombreConjunto(o.conjuntoId)}`, ir: 'obras' };
+  const s = solicitudes.solicitudesDe(ADMIN).find((x) => x.vencida && x.estado !== 'Respondida');
+  if (s) return { texto: `Responder a ${s.residente.nombre}: ${s.tipo.toLowerCase()} ${s.numero}`, ir: 'solicitudes' };
+  return null;
+}
+
+// ---------- Pantallas ----------
+const V = {};
+V.inicio = () => {
+  const p = loPrimero();
+  const primero = p ? `<section><h2 class="q-subtitulo">Lo primero de hoy</h2><div class="q-tarjeta q-primero">${etiqueta('rojo', 'Urgente')}<p>${esc(p.texto)}</p><div><a class="q-boton principal" href="#${p.ir}">Ver y resolver</a></div></div></section>`
+    : `<section><h2 class="q-subtitulo">Lo primero de hoy</h2><div class="q-tarjeta"><p style="margin:0">Nada urgente. Todo va al día.</p></div></section>`;
+  const conj = CONJUNTOS.map((c) => {
+    const r = resumen(c.id);
+    const txt = { rojo: 'Hay algo vencido', amarillo: 'Pendientes a tiempo', verde: 'Al día' }[r.estado];
+    return `<li class="q-tarjeta q-conjunto"><div><div class="q-numero">${r.pendientes}</div><div class="q-numero-txt" style="text-align:center">pendientes</div></div><h3>${esc(c.nombre)}</h3>${etiqueta(r.estado, txt)}</li>`;
+  }).join('');
+  const msgs = bandeja.slice(0, 6).map((m) => `<li class="q-tarjeta q-msg"><div class="q-fila"><strong>${m.tipo === 'aviso' ? ic('triangle-alert', 20) + ' Aviso para usted' : ic('message-circle', 20) + ' WhatsApp listo para ' + esc(m.para)}</strong><span class="q-nota">${esc(horaCali(m.cuando))}</span></div><p>${esc(m.texto)}</p></li>`).join('');
+  return `${primero}<h2 class="q-subtitulo">Tus conjuntos</h2><ul class="q-lista">${conj}</ul>
+    <h2 class="q-subtitulo">Mensajes y avisos de Quorum</h2><p class="q-nota">Quorum los deja escritos; en esta demo no se envía nada por WhatsApp.</p><ul class="q-lista">${msgs || '<li class="q-nota">Todavía no hay mensajes.</li>'}</ul>`;
+};
+
+V.danos = () => {
+  const lista = tareas.tareasDe(ADMIN).sort((a, b) => (b.motivosRojo.length - a.motivosRojo.length) || PASOS.indexOf(a.estado) - PASOS.indexOf(b.estado));
+  const tarjetas = lista.map((t) => {
+    const color = colorTarea(t);
+    const pasos = PASOS.map((p) => `<li class="${PASOS.indexOf(p) <= PASOS.indexOf(t.estado) ? 'hecho' : ''}">${p}</li>`).join('');
+    let acciones = '';
+    if (t.estado === 'Reportada' || (t.estado === 'Asignada' && t.motivosRojo.includes('sin respuesta'))) acciones += `<button class="q-boton principal" data-a="asignar" data-id="${t.id}">${ic('send')} ${t.estado === 'Reportada' ? 'Avisar al proveedor' : 'Volver a escribirle'}</button>`;
+    if (t.estado === 'Asignada' || t.estado === 'Programada') acciones += `<form class="q-fecha" data-a="programar" data-id="${t.id}"><label>Fecha de visita <input type="date" name="f" min="${hoy()}" value="${t.fechaVisita ?? sumarDias(hoy(), 1)}" required></label><button class="q-boton secundario chico">${t.estado === 'Programada' ? 'Cambiar fecha' : 'Guardar fecha'}</button></form>`;
+    if (t.estado === 'Programada') acciones += `<button class="q-boton principal" data-a="hecha" data-id="${t.id}">${ic('camera')} Ya lo arreglaron (con foto)</button>`;
+    if (t.estado === 'Hecha') {
+      const r = t.reportes[0].reportante;
+      acciones += `<p class="q-nota" style="margin:0">Le preguntamos a ${esc(r.nombre)} si quedó bien. Si nadie dice que no en 48 horas, se cierra sola. Simule su respuesta:</p><div class="q-fila" style="justify-content:flex-start"><button class="q-boton secundario chico" data-a="si" data-id="${t.id}">Responde «sí»</button><button class="q-boton secundario chico" data-a="no" data-id="${t.id}">Responde «no quedó bien»</button></div>`;
+    }
+    return `<li class="q-tarjeta"><div class="q-fila"><h3>${esc(t.descripcion)}</h3>${color ? etiqueta(color, textoTarea(t)) : ''}</div>
+      <p class="q-nota" style="margin:.25rem 0 0">${esc(nombreConjunto(t.conjuntoId))} · ${esc(t.zona)} · lo reportó ${esc(t.reportes.map((r) => r.reportante.nombre).join(', '))}${t.proveedor ? ' · proveedor: ' + esc(t.proveedor.nombre) : ''}${t.fechaVisita ? ' · visita ' + esc(enPalabras(t.fechaVisita)) : ''}</p>
+      <ol class="q-pasos">${pasos}</ol><div class="q-acciones">${acciones}</div></li>`;
+  }).join('');
+  const opc = (arr) => arr.map((x) => `<option>${esc(x)}</option>`).join('');
+  return `<p class="q-nota">Cada daño que llega por WhatsApp se vuelve una tarea con dueño y plazo.</p><ul class="q-lista">${tarjetas}</ul>
+  <details class="q-tarjeta q-simular"><summary>${ic('message-circle')} Simular un daño que llega por WhatsApp</summary>
+  <form data-a="reporte" class="q-form">
+    <label>Conjunto <select name="c">${CONJUNTOS.map((c) => `<option value="${c.id}">${esc(c.nombre)}</option>`).join('')}</select></label>
+    <label>Qué pasó <input name="d" required value="Se fue la luz en la portería"></label>
+    <label>Dónde <input name="z" required value="Portería"></label>
+    <label>Tipo de daño <select name="k">${opc(CATEGORIAS)}</select></label>
+    <label>Quién escribe <input name="n" required value="Rosa Mejía"></label>
+    <label>Su celular <input name="t" required inputmode="tel" value="3105551212"></label>
+    <button class="q-boton principal">Llega el mensaje</button></form></details>`;
+};
+
+V.obras = () => {
+  const lista = obras.obrasDe(ADMIN).sort((a, b) => ({ Rojo: 0, Amarillo: 1 }[a.color] ?? 2) - ({ Rojo: 0, Amarillo: 1 }[b.color] ?? 2));
+  return `<ul class="q-lista">${lista.map((o) => {
+    const listos = o.hitos.filter((h) => h.listo).length;
+    const pct = o.hitos.length ? Math.round((listos / o.hitos.length) * 100) : 0;
+    const et = o.estado === 'Terminada' ? etiqueta('verde', 'Terminada') : o.color === 'Rojo' ? etiqueta('rojo', 'Pasó la entrega') : o.color === 'Amarillo' ? etiqueta('amarillo', 'Hito atrasado') : etiqueta('verde', 'Al día');
+    const hitos = o.hitos.map((h) => `<li><label class="q-hito"><input type="checkbox" data-a="hito" data-id="${o.id}" data-h="${h.id}" ${h.listo ? 'checked' : ''} ${o.estado !== 'En curso' ? 'disabled' : ''}> <span>${esc(h.nombre)}</span>${h.fechaMeta ? `<span class="q-nota">meta ${esc(enPalabras(h.fechaMeta))}</span>` : ''}</label></li>`).join('');
+    return `<li class="q-tarjeta"><div class="q-fila"><h3>${esc(o.nombre)}</h3>${et}</div>
+      <p class="q-nota" style="margin:.25rem 0 0">${esc(nombreConjunto(o.conjuntoId))} · ${esc(o.proveedor.nombre)} · entrega ${esc(enPalabras(o.fechaEntrega))}</p>
+      ${o.motivosColor.length ? `<p style="margin:.5rem 0 0">Por qué: ${esc(o.motivosColor.join('; '))}</p>` : ''}
+      <div class="q-barra" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Avance de la obra"><span style="width:${pct}%"></span></div>
+      <p class="q-nota" style="margin:0">Obra hecha: ${listos} de ${o.hitos.length} hitos</p>
+      <ul class="q-hitos">${hitos}</ul>
+      <div class="q-cifras"><div><span class="q-nota">Aprobado</span><strong class="q-monto">${plata(o.valorAprobado)}</strong></div><div><span class="q-nota">Pagado</span><strong class="q-monto">${plata(o.cobrado)}</strong></div><div><span class="q-nota">Falta</span><strong class="q-monto">${plata(o.porCobrar)}</strong></div></div>
+      ${o.estado === 'En curso' ? `<div class="q-acciones"><form class="q-fecha" data-a="cobro" data-id="${o.id}"><label>Registrar un pago <input name="m" inputmode="numeric" placeholder="Ej: 2000000" required></label><button class="q-boton secundario chico">Guardar pago</button></form><button class="q-boton secundario" data-a="terminar" data-id="${o.id}">${ic('check')} Marcar terminada</button></div>` : ''}</li>`;
+  }).join('')}</ul>`;
+};
+
+V.solicitudes = () => {
+  const lista = solicitudes.solicitudesDe(ADMIN).sort((a, b) => (a.estado === 'Respondida') - (b.estado === 'Respondida') || a.fechaRespuesta.localeCompare(b.fechaRespuesta));
+  return `<p class="q-nota">La ley da un plazo para responder. Quorum cuenta solo los días hábiles, con festivos de Colombia.</p><ul class="q-lista">${lista.map((s) => {
+    const c = colorSolicitud(s);
+    let acciones = '';
+    if (s.estado === 'Recibida') acciones += `<button class="q-boton secundario chico" data-a="tramite" data-id="${s.id}">Ya estoy en eso</button>`;
+    if (s.estado !== 'Respondida') acciones += `<form class="q-form" data-a="responder" data-id="${s.id}"><label>Respuesta para ${esc(s.residente.nombre)} <textarea name="r" required rows="3"></textarea></label><button class="q-boton principal">${ic('send')} Responder</button></form>`;
+    return `<li class="q-tarjeta"><div class="q-fila"><h3>${esc(s.tipo)} de ${esc(s.residente.nombre)}</h3>${c ? etiqueta(c, textoSolicitud(s)) : ''}</div>
+      <p class="q-nota" style="margin:.25rem 0 0">${esc(nombreConjunto(s.conjuntoId))} · Torre ${esc(s.residente.torre)}, apto ${esc(s.residente.apartamento)} · radicado ${esc(s.numero)} · ${esc(s.estado)}</p>
+      <div class="q-cita">${esc(s.descripcion)}</div>
+      <p style="margin:0">${s.estado === 'Respondida' ? 'Respondida.' : `Hay que responder a más tardar <strong>${esc(enPalabras(s.fechaRespuesta))}</strong>.`}</p>
+      ${s.respuesta ? `<p class="q-nota">Respuesta: ${esc(s.respuesta.texto)}</p>` : ''}
+      <div class="q-acciones">${acciones}</div></li>`;
+  }).join('')}</ul>
+  <details class="q-tarjeta q-simular"><summary>${ic('message-circle')} Simular una solicitud que llega por WhatsApp</summary>
+  <form data-a="solicitud" class="q-form">
+    <label>Conjunto <select name="c">${CONJUNTOS.map((c) => `<option value="${c.id}">${esc(c.nombre)}</option>`).join('')}</select></label>
+    <label>Tipo <select name="k">${TIPOS.map((x) => `<option>${esc(x)}</option>`).join('')}</select></label>
+    <label>Qué pide <input name="d" required value="Que poden los árboles del sendero"></label>
+    <label>Quién escribe <input name="n" required value="Camilo Vélez"></label>
+    <label>Torre <input name="to" value="5"></label><label>Apartamento <input name="ap" value="101"></label>
+    <label>Su celular <input name="t" required inputmode="tel" value="3176543210"></label>
+    <button class="q-boton principal">Llega el mensaje</button></form></details>`;
+};
+
+const TITULOS = { inicio: 'Buenos días, Gloria', danos: 'Daños', obras: 'Obras', solicitudes: 'Solicitudes' };
+const main = document.getElementById('principal');
+const reloJ = document.getElementById('reloj');
+let aviso = null, avisoT = null;
+function avisar(texto, error = false) {
+  const el = document.getElementById('aviso');
+  el.textContent = texto; el.className = 'q-aviso' + (error ? ' error' : ''); el.hidden = false;
+  clearTimeout(avisoT); avisoT = setTimeout(() => { el.hidden = true; }, 6000);
+}
+function pintar() {
+  const v = V[location.hash.slice(1)] ? location.hash.slice(1) : 'inicio';
+  document.querySelectorAll('.q-menu a').forEach((a) => a.toggleAttribute('data-activo', a.getAttribute('href') === '#' + v));
+  document.title = (v === 'inicio' ? 'Inicio' : TITULOS[v]) + ' — Quorum (demo)';
+  main.innerHTML = `<header class="q-cabecera"><h1 class="q-titulo">${TITULOS[v]}</h1></header>` + V[v]();
+  reloJ.textContent = horaCali(ms);
+}
+function hacer(fn, ok) {
+  try { const r = fn(); revisar(); revisarSolicitudes(); pintar(); if (ok) avisar(typeof ok === 'function' ? ok(r) : ok); }
+  catch (e) { avisar(e.message === 'no encontrado' ? 'No se encontró.' : e.message, true); }
+}
+const buscarTarea = (id) => tareas.tareasDe(ADMIN).find((t) => t.id === id);
+
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-a]'); if (!b || b.tagName === 'FORM' || b.tagName === 'INPUT') return;
+  const id = b.dataset.id, a = b.dataset.a;
+  if (a === 'asignar') hacer(() => { const r = tareas.asignar(ADMIN, id); anotar('whatsapp', r.tarea.proveedor.nombre, r.mensaje.texto); return r; }, (r) => `Mensaje listo para ${r.tarea.proveedor.nombre}`);
+  if (a === 'hecha') hacer(() => { const r = tareas.marcarHecha(ADMIN, id, 'foto-del-arreglo.jpg'); r.preguntas.forEach((p) => anotar('whatsapp', p.para, p.texto)); return r; }, 'Marcada como hecha. Le preguntamos al vecino si quedó bien.');
+  if (a === 'si' || a === 'no') hacer(() => { const t = buscarTarea(id); const r = tareas.responderArreglo(t.conjuntoId, id, t.reportes[0].reportante.telefono, a === 'si', a === 'no' ? { comentario: 'Sigue igual' } : undefined); if (r.aviso) anotar('aviso', 'Gloria', r.aviso.texto); }, a === 'si' ? 'El vecino dijo que quedó bien.' : 'Volvió a rojo: hay que hablar con el proveedor.');
+  if (a === 'terminar') hacer(() => obras.marcarTerminada(ADMIN, id), 'Obra terminada.');
+  if (a === 'tramite') hacer(() => solicitudes.ponerEnTramite(ADMIN, id), 'Quedó en trámite.');
+  if (a === 'dia') hacer(() => { ms += 86400000; }, () => 'Pasó un día: ' + horaCali(ms));
+  if (a === 'horas') hacer(() => { ms += 3 * 3600000; }, () => 'Pasaron 3 horas: ' + horaCali(ms));
+});
+document.addEventListener('change', (ev) => {
+  const c = ev.target; if (c.dataset.a !== 'hito') return;
+  hacer(() => c.checked ? obras.marcarHito(ADMIN, c.dataset.id, c.dataset.h) : obras.desmarcarHito(ADMIN, c.dataset.id, c.dataset.h), c.checked ? 'Hito listo.' : 'Hito desmarcado.');
+});
+document.addEventListener('submit', (ev) => {
+  const f = ev.target; ev.preventDefault();
+  const d = Object.fromEntries(new FormData(f)); const id = f.dataset.id;
+  if (f.dataset.a === 'programar') hacer(() => tareas.programar(ADMIN, id, d.f), 'Fecha de visita guardada.');
+  if (f.dataset.a === 'cobro') hacer(() => obras.registrarCobro(ADMIN, id, { monto: Number(String(d.m).replace(/\D/g, '')), fecha: hoy() }), 'Pago registrado.');
+  if (f.dataset.a === 'responder') hacer(() => { const s = solicitudes.responder(ADMIN, id, d.r); if (s.respuesta) anotar('whatsapp', s.residente.nombre, s.respuesta.texto); }, 'Respuesta lista para enviar.');
+  if (f.dataset.a === 'reporte') hacer(() => tareas.recibirReporte({ conjuntoId: d.c, zona: d.z, categoria: d.k, descripcion: d.d, reportante: { nombre: d.n, telefono: d.t } }), (r) => r.esNueva ? 'Llegó un daño nuevo.' : 'Ya existía: se sumó al mismo daño.');
+  if (f.dataset.a === 'solicitud') hacer(() => { const s = solicitudes.registrarSolicitud(ADMIN, d.c, { tipo: d.k, descripcion: d.d, residente: { nombre: d.n, telefono: d.t, torre: d.to, apartamento: d.ap } }); anotar('whatsapp', s.residente.nombre, s.acuse.texto); return s; }, (s) => `Radicado ${s.numero}. Respuesta a más tardar ${enPalabras(s.fechaRespuesta)}.`);
+});
+document.getElementById('tema').addEventListener('click', () => {
+  const h = document.documentElement; const actual = h.dataset.tema ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro');
+  h.dataset.tema = actual === 'claro' ? 'oscuro' : 'claro';
+});
+document.querySelectorAll('[data-ic]').forEach((e) => { e.insertAdjacentHTML('afterbegin', ic(e.dataset.ic, +e.dataset.t || 24)); });
+addEventListener('hashchange', () => { pintar(); scrollTo(0, 0); });
+pintar();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quorum, demo para probar</title>
+<meta name="claude:search" content="Demo navegable de Quorum, un tablero para administradores de conjuntos residenciales. Muestra daños reportados por WhatsApp, obras con hitos y pagos, y solicitudes de residentes con plazo legal, con un reloj simulado para ver vencer los plazos. Interfaz grande y sencilla, azul noche o clara.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+<style>
+/* VOICE: calma y claridad para una administradora de 60 años; nada técnico.
+   IDEA: el tablero de pendientes del día, como una libreta ordenada por urgencia.
+   PICTURE: la propia lista de pendientes de cada conjunto, con etiquetas de color y palabra.
+   COLOUR and TYPE: tokens azul noche de docs/diseno (claro y oscuro), Atkinson Hyperlegible.
+   LAYOUT: menú lateral en escritorio, barra abajo en celular; una columna de tarjetas. */
+__CSS__
+*{box-sizing:border-box;min-width:0}
+body.q{overflow-x:clip}
+.q-menu a[data-activo]{background:var(--q-superficie-2);font-weight:700}
+.q-simulador{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;justify-content:space-between;background:var(--q-superficie);border:1px dashed var(--q-borde-control);border-radius:1rem;padding:1rem 1.25rem;margin-bottom:1.5rem}
+.q-simulador p{margin:0}
+.q-simulador .q-fila{justify-content:flex-start}
+.q-acciones{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;margin-top:1rem}
+.q-acciones:empty{display:none}
+.q-fecha{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end}
+.q-form{display:grid;gap:.875rem;margin-top:1rem;width:100%}
+.q label{display:grid;gap:.25rem;font-size:1rem;color:var(--q-texto-2)}
+.q input:not([type=checkbox]),.q select,.q textarea{font:inherit;font-size:1.0625rem;color:var(--q-texto);background:var(--q-fondo);border:2px solid var(--q-borde-control);border-radius:.75rem;padding:.625rem .75rem;min-height:3rem;width:100%}
+.q-fecha label{flex:1 1 12rem}
+.q-hitos{list-style:none;padding:0;margin:.75rem 0;display:grid;gap:.25rem}
+.q-hito{display:flex!important;flex-wrap:wrap;align-items:center;gap:.75rem!important;color:var(--q-texto)!important;font-size:1.0625rem!important;min-height:2.75rem;cursor:pointer}
+.q-hito input{width:1.5rem;height:1.5rem;accent-color:var(--q-primario)}
+.q-cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin-top:.5rem}
+.q-cifras div{display:grid;background:var(--q-superficie-2);border-radius:.75rem;padding:.625rem .75rem}
+.q-cifras strong{font-size:1.125rem;white-space:nowrap}
+.q-msg p{margin:.5rem 0 0}
+.q-msg strong{display:inline-flex;gap:.5rem;align-items:center}
+.q-simular{margin-top:1.5rem}
+.q-simular summary{cursor:pointer;font-weight:700;display:flex;gap:.5rem;align-items:center;min-height:2.75rem;color:var(--q-enlace)}
+.q-aviso.error{border-color:var(--q-rojo);color:var(--q-rojo)}
+.q-aviso{max-width:calc(100% - 2rem)}
+.q-pasos li{white-space:nowrap}
+.q-tarjeta h3{flex:1 1 16rem}
+@media(max-width:760px){.q-cifras{grid-template-columns:1fr}.q-cifras div{grid-template-columns:1fr auto;align-items:center}}
+@media(prefers-reduced-motion:no-preference){.q-aviso{animation:sube .2s ease-out}@keyframes sube{from{opacity:0;transform:translate(-50%,8px)}}}
+</style>
+</head>
+<body class="q">
+<div class="q-app">
+  <nav class="q-menu" aria-label="Menú principal">
+    <div class="q-marca"><span class="q-marca-punto" aria-hidden="true"></span> Quorum</div>
+    <a href="#inicio" data-ic="house">Inicio</a>
+    <a href="#obras" data-ic="hammer">Obras</a>
+    <a href="#danos" data-ic="wrench">Daños</a>
+    <a href="#solicitudes" data-ic="inbox">Solicitudes</a>
+  </nav>
+  <div class="q-principal">
+    <div class="q-simulador" role="region" aria-label="Simulador">
+      <p><strong>Demo con la lógica real de Quorum.</strong> Datos de ejemplo. Hoy en la demo: <span id="reloj"></span></p>
+      <div class="q-fila">
+        <button type="button" class="q-boton secundario chico" data-a="horas" data-ic="clock" data-t="20">&nbsp;+3 horas</button>
+        <button type="button" class="q-boton secundario chico" data-a="dia" data-ic="fast-forward" data-t="20">&nbsp;Pasar un día</button>
+        <button type="button" class="q-boton secundario chico" id="tema" data-ic="sun-moon" data-t="20">&nbsp;Tema</button>
+      </div>
+    </div>
+    <main id="principal"></main>
+  </div>
+</div>
+<div id="aviso" class="q-aviso" role="status" hidden></div>
+<script>__DOMINIO__</script>
+<script>__APP__</script>
+</body>
+</html>
