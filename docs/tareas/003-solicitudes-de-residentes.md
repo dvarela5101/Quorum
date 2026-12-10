@@ -41,6 +41,40 @@ Yeiner pidió que la sesión principal respondiera sola las preguntas de negocio
 14. **¿Dónde nunca aparece la marca?** En nada que vea el residente (acuse, respuesta, número) ni en lo que se prepare para el consejo. Como el informe al consejo es de otra ficha, este módulo expone una vista "para el consejo" con solo número, tipo, estado, fecha de llegada y fecha en que se respondió: sin la marca, sin la fecha límite (que delataría el plazo más corto), sin recordatorios y en orden de llegada, para que la próxima ficha no pueda filtrar la marca por accidente.
 15. **Quién escribe.** El residente se identifica por teléfono (normalizado como en la 001, `+57…`) y nombre; la torre y el apartamento son opcionales. Un número que no está en la base se registra igual: los contactos son de otra ficha.
 
+### Decisiones por confirmar (2026-12-10)
+
+Resumen de todo lo que decidió la sesión principal (Claude, por encargo de Yeiner) sin que lo respondiera Maria ni Juan Manuel. Cada punto dice dónde está el detalle. Para cambiar uno, basta con anotarlo aquí con fecha y abrir una ficha 3NN con el cambio.
+
+**Reglas de negocio (para Maria)**
+1. **Plazo normal:** 3 días hábiles por defecto, configurable por conjunto de 1 a 30, porque la regla 2 sigue [Pendiente]. Respuesta 3.
+2. **Todos los tipos tienen plazo**, también Reparación y Sugerencia ("ninguna se queda sin contestar"). Reparación no se convierte en tarea operativa en esta ficha. Respuesta 2 y supuesto 13.
+3. **Días hábiles:** lunes a viernes sin festivos de Colombia (Ley 51 de 1983 y Pascua, calculados en código). No cubre puentes ni festivos extraordinarios decretados. Respuesta 4 y supuesto 11.
+4. **Desde cuándo corre el plazo:** el día de llegada no cuenta. Si llega en sábado, domingo o festivo, se tiene por recibida el siguiente día hábil y ese día tampoco cuenta (sábado 12 de diciembre de 2026 con plazo 3 vence el jueves 17). Respuesta 5 y supuesto 1.
+5. **Vencida** desde las 00:00 en Cali del día siguiente a la fecha de respuesta, si no se ha respondido. Respuesta 5.
+6. **Número de seguimiento:** `2026-001`, consecutivo por conjunto, se reinicia cada año de Cali; pasando de 999 sigue `2026-1000`. Respuesta 6 y supuesto 4.
+7. **Estados:** Recibida → En trámite (opcional) → Respondida, que es final. "Vencida" se calcula, no es un estado. Respuesta 8.
+8. **Plazo de un prioritario:** 2 días hábiles por defecto, configurable y siempre menor que el normal (mínimo 1). Si luego se baja el normal, se usa el menor entre el corto y el normal menos 1. Respuesta 10 y supuesto 2.
+9. **La marca se toma al registrar:** poner o quitar la marca después no cambia la fecha ni el orden de solicitudes ya registradas. Respuesta 11 y supuesto 16. Pregunta abierta: ¿deberían subir en la lista las solicitudes ya registradas de un residente recién marcado?
+10. **Recordatorio a las 24 h:** solo para prioritarios, al administrador, 24 horas corridas desde la llegada real, uno por solicitud. Si se respondió después de las 24 h, el recordatorio queda con otro texto. No hay recordatorio de vencimiento. Respuesta 12 y supuesto 7.
+11. **Orden de la lista:** prioritarios primero; luego fecha de respuesta más cercana; luego hora de llegada; las Respondidas al final. Respuesta 13 y supuesto 6.
+12. **Riesgo aceptado:** el acuse de un prioritario promete una fecha más corta, y eso puede dejar ver la marca. La regla pide plazo más corto y el acuse debe dar la fecha. Supuesto 15.
+13. **Vista para el consejo:** solo número, tipo, estado, fecha de llegada y fecha en que se respondió; sin la marca, sin la fecha límite, sin datos del residente, en orden de llegada. Respuesta 14 y supuesto 9.
+14. **Marca por teléfono y conjunto:** se puede marcar un teléfono que nunca ha escrito; marcar dos veces o quitar a quien no está marcado no da error. Supuesto 8.
+
+**Textos que ve la gente (para Maria, con la skill `pantallas-para-mayores`)**
+15. Acuse: "Recibimos su solicitud. Su número de seguimiento es 2026-001. Le responderemos a más tardar el martes 15 de diciembre." El año solo aparece si cambia. Respuesta 7 y supuesto 3.
+16. Recordatorio sin responder: "Han pasado 24 horas y la solicitud 2026-003 de Marta Ruiz en Los Almendros sigue sin respuesta. Debe responderse a más tardar el lunes 14 de diciembre."
+17. Recordatorio respondido tarde: "Pasaron 24 horas sin respuesta a la solicitud 2026-003 de Marta Ruiz en Los Almendros. Ya se respondió."
+18. Mensajes de error que verá el administrador: "Falta …", "Escriba menos en …: hasta N letras", "Escriba … como texto", "El tipo de solicitud no es válido", "El teléfono del residente no es válido", "El plazo debe ser un número entero de días hábiles, de 1 a 30", "El plazo corto debe ser …", "Faltan los datos de la solicitud", "No se puede <acción> una solicitud en estado <estado>". Están en `src/solicitudes/validar.ts` y `errores.ts`.
+
+**Decisiones de equipo (para Juan Manuel, David y Yeiner)**
+19. Glosario: se agregaron "Acuse", "Número de seguimiento", "Día hábil" y "Plazo prioritario" a `GLOSSARY.md`.
+20. Archivos compartidos tocados: `stryker.config.json` (dos líneas en `mutate`), `GLOSSARY.md` y una línea en `docs/memoria/estado.md`.
+21. `src/solicitudes` importa sin cambiar `hoyEnCali` (de `src/obras/fechas.ts`) y `normalizarTelefono` (de `src/tareas-operativas/telefono.ts`). Si esos módulos los mueven, hay que actualizar el import. Supuesto 14.
+22. Asistentes, como en la 002: las operaciones reciben el `administradorId` del dueño; el permiso del asistente va en otra ficha. Supuesto 12.
+23. Proceso: las revisiones las hizo el subagente `revisor` con contexto limpio y no una sesión aparte con `claude -p`, que no tiene sesión en el contenedor en la nube. La rama es `claude/project-thread-ncdsfs` y no `003-…`, porque esta sesión solo puede subir a esa rama. En la 003b las pruebas se escribieron juntas contra esqueletos antes del código (la revisión lo dejó como menor; 33 de 34 cayeron por afirmación).
+24. Riesgo para la ficha del informe mensual: `Solicitud` trae `prioritaria` junto a `acuse` y `respuesta`. Lo que se mande al residente o al consejo debe tomar solo esos campos o la vista para el consejo, nunca el objeto entero.
+
 ## Plan
 
 (Escrito el 2026-12-10 a partir de las 15 respuestas de arriba, que no se reabren, y reescrito el mismo día para aplicar la duda adversaria del ciclo 1 y las decisiones de la sesión principal, que mandan sobre la versión anterior. Lo dudoso quedó como supuesto explícito en la sección 6. No hay preguntas abiertas para la persona.)
