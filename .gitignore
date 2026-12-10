@@ -14,3 +14,18 @@
 Thumbs.db
 .vscode/
 .idea/
+
+# Llaves y credenciales
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+service-account*.json
+secrets/
+
+# Bases de datos locales y datos reales de residentes (Ley 1581)
+*.sqlite
+*.sqlite3
+*.db
+datos-reales/

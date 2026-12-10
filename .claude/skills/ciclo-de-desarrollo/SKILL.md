@@ -26,6 +26,7 @@ Cada tarea tiene una ficha en `docs/tareas/NNN-nombre-corto.md` (NNN = número d
 # NNN. Título
 
 Issue: <enlace o "sin issue">
+Toca plata o permisos: <sí | no, lo decide el planificador>
 Estado: plan
 
 ## Pedido
@@ -45,6 +46,12 @@ Cada agente llena solo su sección y actualiza `Estado`.
 1. **Plan.** Llama al agente `planificador` con la ruta de la ficha. Cuando termine, muéstrale el plan a la persona y espera su aprobación. Es la única pausa obligatoria del ciclo: el `tdd` exige que la persona confirme los seams antes de escribir pruebas.
 2. **Implementación.** Llama al `implementador` con la ruta de la ficha.
 3. **Revisión.** Llama al `revisor` con la ruta de la ficha. No le pases nada más: ni tu resumen, ni la conversación, ni lo que dijo el implementador.
+   - Si la ficha dice `Toca plata o permisos: sí`, no uses el subagente: lanza una sesión aparte de Claude Code, que no comparte nada con esta, y pega su respuesta tal cual en `## Revisión`:
+     ```bash
+     claude -p --agent revisor --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git status:*),Bash(git log:*)" \
+       "Revisa docs/tareas/NNN-nombre.md. No edites archivos: responde solo con el texto de la sección Revisión."
+     ```
+     Cuando el stack tenga comando de pruebas, agrégalo a `--allowedTools`.
    - Si hay hallazgos bloqueantes, vuelve al paso 2 con la ficha. El implementador corrige y el revisor revisa de nuevo.
 4. **Prueba.** Llama al `probador` con la ruta de la ficha.
    - Si algo falla o la mutación no llega al mínimo, vuelve al paso 2 y repite revisión y prueba.

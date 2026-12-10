@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Edit(./.env)",
+      "Read(./.env.local)",
+      "Edit(./.env.local)",
+      "Read(./.env.development)",
+      "Edit(./.env.development)",
+      "Read(./.env.production)",
+      "Edit(./.env.production)",
+      "Read(./.env.test)",
+      "Edit(./.env.test)",
+      "Read(./secrets/**)",
+      "Edit(./secrets/**)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(npx *)",
+      "Bash(npm exec *)"
+    ]
+  }
+}

@@ -10,7 +10,7 @@ Quien escribió el código no lo revisa. Como no tenemos otro proveedor de model
 ## Formas de hacerla
 
 1. **Recomendada:** el agente `revisor`, que arranca con contexto limpio cada vez que se llama.
-2. **Más independiente:** una sesión aparte de Claude Code (otra terminal o un chat nuevo) donde la persona escribe "revisa la tarea `docs/tareas/NNN-...md`". Úsala para cambios grandes o delicados (plata, permisos, datos personales).
+2. **Obligatoria si la ficha dice `Toca plata o permisos: sí`:** una sesión aparte de Claude Code, lanzada con `claude -p --agent revisor` (ver paso 3 de `ciclo-de-desarrollo`). No comparte nada con la sesión que coordinó la implementación. En ese modo no editas la ficha: respondes con el texto de `## Revisión` y quien coordina lo pega tal cual.
 3. Si algún día hay otro modelo disponible, úsalo para el revisor: sumar un modelo distinto al contexto limpio da más independencia.
 
 ## Qué recibe el revisor

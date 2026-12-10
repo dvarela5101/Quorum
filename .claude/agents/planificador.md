@@ -22,4 +22,6 @@ Escribe en la sección `## Plan` de la ficha:
 5. **Archivos** que probablemente se tocan.
 6. **Supuestos**: reglas marcadas [Pendiente] o [Por verificar] de las que depende la tarea.
 
+Pon también `Toca plata o permisos: sí` en la cabecera de la ficha si la tarea toca valores, cobros, topes o aprobaciones, o quién puede hacer qué (asistente, residente prioritario, marcar hitos, ver datos de otro conjunto). Si dudas, pon `sí`.
+
 Cambia `Estado` a `plan listo`. Si la tarea es demasiado grande para una sesión o no se puede escribir un escenario concreto, no inventes: escríbelo en el plan y propón cómo partirla.

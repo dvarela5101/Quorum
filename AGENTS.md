@@ -7,7 +7,8 @@ Usuaria principal: una administradora de 60 años que solo usa WhatsApp. Si no e
 ## Qué hace y qué no hace
 
 - Hace (v1): convierte reportes y solicitudes de WhatsApp en tareas con dueño y plazo, le escribe al proveedor fijo, sigue las obras aprobadas por hitos con fotos, recuerda obligaciones legales y convierte actas en compromisos. El administrador puede tener asistentes.
-- Después (v2): presentaciones de asamblea, conexión con el correo, informe de transición, SOS con llamada.
+- Al final de la v1: informe de transición y eliminar un conjunto de la cuenta. Es lo último que se construye.
+- Después (v2): presentaciones de asamblea, conexión con el correo, SOS con llamada.
 - No hace: contabilidad, cartera ni recaudo de cuotas; presentar declaraciones ante la DIAN; app para residentes; pagos a proveedores; atender emergencias que llegan por llamada.
 
 Las reglas completas están en `docs/producto/reglas-de-negocio.md`, que es la fuente de verdad; no hay otra copia que mantener. Usa los términos de `GLOSSARY.md`.

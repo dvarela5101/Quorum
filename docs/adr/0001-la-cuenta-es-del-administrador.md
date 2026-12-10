@@ -8,10 +8,10 @@ Neivor, Properix, Hipal, Propiedata, Comunidad Feliz y Tu360 le venden al conjun
 
 ## Decisión
 
-El administrador paga y es dueño de la cuenta. Cada conjunto es un espacio dentro de ella. Si el administrador deja un conjunto, se lleva su historial de gestión, y los datos personales y documentos del conjunto pasan al nuevo administrador o al consejo.
+El administrador paga y es dueño de la cuenta. Cada conjunto es un espacio dentro de ella. Si el administrador deja un conjunto, no se lleva nada: datos, documentos e historial se quedan con el conjunto. Quorum prepara la transición para quien llega y, después, el administrador puede eliminar ese conjunto de su cuenta. Al eliminarlo, Quorum borra sus datos; entregarlos es responsabilidad del administrador.
 
 ## Consecuencias
 
 - Todo dato se guarda con referencia al conjunto, y todo conjunto pertenece a un administrador. Las consultas siempre filtran por administrador.
-- Hay que poder separar el historial de gestión de los datos del conjunto al momento de la salida.
+- Hay que poder exportar un conjunto completo (datos, documentos e historial) para la transición y luego borrarlo de verdad.
 - No competimos en contabilidad ni recaudo, que lo paga el conjunto.

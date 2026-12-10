@@ -15,7 +15,7 @@ Un centro de monitoreo para el administrador de propiedad horizontal que maneja 
 1. Paga el administrador. La cuenta es suya y los conjuntos son espacios dentro de ella (ver `docs/adr/0001-la-cuenta-es-del-administrador.md`).
 2. El administrador puede agregar **asistentes**. Un asistente ve todo y puede hacer lo mismo que el administrador, incluido aprobar. También ve y pone la marca de residente prioritario. El administrador puede quitarle el acceso cuando quiera y toda acción queda registrada con quién la hizo.
 3. Residentes, guardas, consejeros y proveedores no tienen cuenta. Interactúan por WhatsApp.
-4. Cuando el administrador deja un conjunto no se lleva nada: los datos y documentos se quedan con el conjunto. A veces conserva contactos por fuera de Quorum.
+4. Cuando el administrador deja un conjunto no se lleva nada: datos, documentos e historial se quedan con el conjunto. Quorum prepara la transición para el nuevo administrador y, después, el que sale puede eliminar ese conjunto de su cuenta. A veces conserva contactos por fuera de Quorum. Al eliminar el conjunto, Quorum borra sus datos. Entregárselos al nuevo administrador o al consejo, con el informe de transición, es tarea del administrador que sale.
 5. **[Pendiente]** Precio. Primero se implementa, se miden costos fijos y variables y luego se define un precio o varios planes.
 
 ## Contactos
@@ -121,12 +121,11 @@ Toda pantalla sigue la skill `pantallas-para-mayores`.
 
 ## Alcance
 
-**v1:** daños, solicitudes de residentes, obras con hitos y fotos por etapa, calendario legal, actas de consejo, asistentes, contactos por Excel o por fotos, y antes y después de obras listo para usar.
+**v1:** daños, solicitudes de residentes, obras con hitos y fotos por etapa, calendario legal, actas de consejo, asistentes, contactos por Excel o por fotos, y antes y después de obras listo para usar. **Al final de la v1:** informe de transición para entregar un conjunto al nuevo administrador y, después, eliminarlo de la cuenta. Es la última funcionalidad que se construye.
 
 **v2 y siguientes:**
 - Presentación de asamblea completa (estadísticas, estados financieros, cartera y obras). Los datos contables se subirían desde el programa contable. Posible cobro aparte; la de reuniones simples podría ser gratis. Depende de revisar las presentaciones anteriores de la mamá de Maria.
 - Conexión con el correo de cada conjunto (IMAP) para leer cotizaciones.
-- Informe de transición para entregar el conjunto a un nuevo administrador.
 - SOS: llamada al administrador cuando llega algo crítico.
 
 **Fuera de Quorum:** contabilidad, cartera y recaudo de cuotas; presentar declaraciones ante la DIAN; app para residentes; pagos a proveedores.
