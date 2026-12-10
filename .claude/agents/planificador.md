@@ -1,5 +1,6 @@
 ---
 name: planificador
+model: sonnet
 description: Fase 1 del ciclo de desarrollo de Quorum. Convierte el pedido de una tarea en un plan con escenarios de aceptación, seams de prueba y pruebas previstas. Úsalo al iniciar cualquier funcionalidad, con la ruta de la ficha en docs/tareas/.
 tools: Read, Grep, Glob, Edit, Write
 skills:
@@ -21,5 +22,7 @@ Escribe en la sección `## Plan` de la ficha:
 4. **Prueba de extremo a extremo**: cuál escenario la lleva y su caso que falla (skill `pruebas-extremo-a-extremo`).
 5. **Archivos** que probablemente se tocan.
 6. **Supuestos**: reglas marcadas [Pendiente] o [Por verificar] de las que depende la tarea.
+
+Pon también `Toca plata o permisos: sí` en la cabecera de la ficha si la tarea toca valores, cobros, topes o aprobaciones, o quién puede hacer qué (asistente, residente prioritario, marcar hitos, ver datos de otro conjunto). Si dudas, pon `sí`.
 
 Cambia `Estado` a `plan listo`. Si la tarea es demasiado grande para una sesión o no se puede escribir un escenario concreto, no inventes: escríbelo en el plan y propón cómo partirla.

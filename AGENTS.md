@@ -7,14 +7,15 @@ Usuaria principal: una administradora de 60 años que solo usa WhatsApp. Si no e
 ## Qué hace y qué no hace
 
 - Hace (v1): convierte reportes y solicitudes de WhatsApp en tareas con dueño y plazo, le escribe al proveedor fijo, sigue las obras aprobadas por hitos con fotos, recuerda obligaciones legales y convierte actas en compromisos. El administrador puede tener asistentes.
-- Después (v2): presentaciones de asamblea, conexión con el correo, informe de transición, SOS con llamada.
+- Al final de la v1: informe de transición y eliminar un conjunto de la cuenta. Es lo último que se construye.
+- Después (v2): presentaciones de asamblea, conexión con el correo, SOS con llamada.
 - No hace: contabilidad, cartera ni recaudo de cuotas; presentar declaraciones ante la DIAN; app para residentes; pagos a proveedores; atender emergencias que llegan por llamada.
 
 Las reglas completas están en `docs/producto/reglas-de-negocio.md`, que es la fuente de verdad; no hay otra copia que mantener. Usa los términos de `GLOSSARY.md`.
 
 ## Estado
 
-Fase de definición. Todavía no hay código ni stack elegido. Cuando se elija, registra la decisión en `docs/adr/` y llena las secciones de tecnologías y comandos de este archivo.
+Primera tarea con código: `docs/tareas/001-ciclo-de-vida-tarea-operativa.md`. Cada decisión de stack va en `docs/adr/`; actualiza aquí tecnologías y comandos.
 
 ## Estructura
 
@@ -28,7 +29,14 @@ Fase de definición. Todavía no hay código ni stack elegido. Cuando se elija, 
 
 ## Tecnologías y comandos
 
-Por definir.
+Monolito en TypeScript sobre Node.js 24 (`.nvmrc`), con npm, Vitest, StrykerJS y Playwright (`docs/adr/0002-monolito-en-typescript.md`). Framework web, base de datos y proveedor de WhatsApp: por definir. Sin linter.
+
+Código en `src/` (un módulo por carpeta, con sus pruebas al lado); apoyo de pruebas (reloj falso, datos) en `tests/apoyo/` y pruebas de recorrido en `tests/recorrido/`. Las pruebas corren siempre en UTC: `vitest.config.ts` fija `TZ=UTC`.
+
+- `npm test`: suite completa. `npm test -- src/tareas-operativas`: solo un módulo.
+- `npm run test:watch`: pruebas en modo vigilancia.
+- `npm run typecheck`: revisión de tipos (`tsc --noEmit`).
+- `npm run mutation`: pruebas de mutación con Stryker (falla por debajo de 80 %). Un solo archivo: `npm run mutation -- --mutate src/tareas-operativas/tareas-operativas.ts`.
 
 ## Forma de trabajo
 

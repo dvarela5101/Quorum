@@ -16,7 +16,8 @@ Un problema grande se parte en pasos que un agente y una persona puedan entender
    - Es una rebanada vertical que se puede probar sola (dato, lógica, pantalla o mensaje de WhatsApp).
    - Dice de qué otras tareas depende. Las que no dependen de nada se pueden hacer en paralelo.
 4. Escribe los criterios de aceptación de cada tarea con el formato de abajo.
-5. Marca las tareas que dependen de un **[Supuesto]** de las reglas, para que la persona decida si se hacen ya o esperan la validación.
+5. Escribe en cada plan una subsección `Lo que se necesita`: comandos nuevos, servicios o accesos externos y, por cada paquete, una línea `- Instalación propuesta: \`npm install -D paquete@1.2.3\`. Razón: ...` con la versión fija y por qué no basta lo que ya hay (formato en `ciclo-de-desarrollo`). Si no necesita nada, escribe "Nada". La persona la aprueba junto con el plan y nadie instala lo que no esté ahí.
+6. Marca las tareas que dependen de un **[Supuesto]** de las reglas, para que la persona decida si se hacen ya o esperan la validación.
 
 ## Criterios de aceptación
 

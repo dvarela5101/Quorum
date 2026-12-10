@@ -5,7 +5,8 @@ Memoria compartida entre personas y agentes, sin importar la herramienta que use
 ## Dónde vamos
 
 - 2026-12-09: repositorio creado, skills de mattpocock instaladas. Alcance v1 cerrado con Maria en 4 rondas de preguntas. Sin stack ni código.
-- Siguiente paso: resolver los [Pendiente] con la mamá de Maria, elegir stack (ADR) y partir la v1 en tareas con `planear-tarea`, empezando por el flujo reporte de WhatsApp → tarea operativa.
+- 2026-12-10: ficha 001 partida en 001a y 001b. 001a cerrada: módulo en memoria `src/tareas-operativas` (reporte simulado, duplicados, estados, respuesta de quien reportó), 77 pruebas y 93,49 % de mutantes eliminados. Ver `docs/tareas/001-ciclo-de-vida-tarea-operativa.md`.
+- Siguiente paso: 001b (plazos de 24 y 48 h, "también preguntó", reasignación tras un "no"). Antes, revisar con Maria los puntos que quedaron para ella en la ficha: mensaje de tranquilidad para quien pregunta, reglas 5 y 6 y glosario que aún hablan de tope, "Peña" = "Pena", y los menores de la revisión.
 
 ## Decisiones
 
@@ -17,6 +18,8 @@ Memoria compartida entre personas y agentes, sin importar la herramienta que use
 - 2026-12-09 (grill ronda 3, Maria): (P9) obras: hitos opcionales con nombres libres (ej. fachada: remover actual, preparar, terminada); colores sí; la IA evalúa el mensaje de avance del proveedor y se lo pasa al administrador, que es el único que marca listo. (P10) cotizaciones: el administrador las sube a la plataforma; conectar el correo de cada conjunto es buena idea. (P11) aviso inmediato al administrador; "SOS" con llamada es idea futura. (P12) cuenta de asistente con los mismos permisos del administrador. (P13) el administrador no se lleva nada al salir; idea de servicio: informe de transición para el nuevo administrador. (P14) precio pendiente: implementar, medir costos fijos y variables y luego definir precio o tiers.
 - 2026-12-09 (grill ronda 4, Maria): (P15) contactos por Excel, o fotos de formatos en papel que la IA convierte a la tabla. (P16) hitos los acuerdan administrador y proveedor; se suben en documento o Quorum los detecta en WhatsApp. (P17) el asistente también ve y pone la marca de residente prioritario. (P18) corte v1/v2 aceptado; ver `docs/producto/reglas-de-negocio.md`.
 - 2026-12-09: ciclo de desarrollo obligatorio por funcionalidad: plan → implementación → revisión → prueba, un agente por fase (`.claude/agents/`), traspaso por fichas en `docs/tareas/`. TDD, extremo a extremo y mutación (mínimo 80 % pendiente de ajustar). Revisión con contexto limpio porque no hay otro proveedor de modelos.
+- 2026-12-09 (Maria): al dejar un conjunto el administrador no se lleva nada. Quorum prepara la transición y luego él puede eliminar el conjunto de su cuenta. Corrige el ADR 0001, que decía que se llevaba su historial de gestión. El informe de transición pasa de v2 a v1, como última funcionalidad. Al eliminar el conjunto, sus datos se borran; entregarlos es tarea del administrador.
+- 2026-12-10: monolito en TypeScript con Vitest, StrykerJS y Playwright: `docs/adr/0002-monolito-en-typescript.md`. Skills cargadas por fase en cada agente.
 - Ideas nuevas de Maria (2026-12-09): importar base de datos de contactos para identificar remitentes; presentaciones para reuniones (gratis) y asambleas (cobro aparte) con estadísticas, estados financieros, obras y cartera; guardar fotos de obras por etapa para mostrar antes y después. Maria conseguirá las presentaciones de asambleas anteriores de su mamá.
 
 ## Preguntas abiertas
@@ -28,3 +31,10 @@ Las decisiones pendientes están marcadas [Pendiente] en `docs/producto/reglas-d
 ## Aprendizajes
 
 (Errores que no queremos repetir y preferencias de trabajo que salgan en el camino.)
+
+- Los subagentes corren en Sonnet; la sesión principal coordina y supervisa.
+- Solo la sesión principal instala paquetes, y solo el comando exacto aprobado en la ficha ("Instalación aprobada (fecha)"). Lo hace cumplir `.claude/hooks/instalaciones-aprobadas.mjs`: en modo automático las reglas `ask` no siempre preguntan.
+- Cada prueba se ve fallar antes de escribir el código (tabla rojo/verde en la ficha).
+- La revisión en sesión aparte necesita `--` antes del prompt: `claude -p --agent revisor --allowedTools "..." -- "prompt"`.
+- TypeScript 7 no trae la API que usa Stryker; quedó fijo en 6.0.3.
+- Un "código redundante" para subir la mutación puede no serlo: el `.trim()` de `zona.ts` hacía falta. Antes de quitar código por un mutante, buscar la entrada que lo distinga.
