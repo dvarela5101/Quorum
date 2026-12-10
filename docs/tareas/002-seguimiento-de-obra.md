@@ -2,7 +2,7 @@
 
 Issue: sin issue
 Toca plata o permisos: sí (plata: valor aprobado, lo cobrado y cobros adicionales; permisos: solo el administrador o su asistente marca hitos y aprueba cobros, y cada conjunto es de un solo administrador, ADR 0001)
-Estado: plan aprobado
+Estado: 002a implementada (002b y 002c pendientes)
 
 ## Pedido
 
@@ -725,6 +725,67 @@ Decisiones de la sesión principal (2026-12-10): se aplican los 9 cambios y los 
 ## Implementación
 
 ### 002a
+
+Implementador (2026-12-10). Solo 002a: obra e hitos. Sin colores (002b) ni plata (002c).
+
+**Archivos**
+- Nuevos: `src/obras/obras.ts`, `reglas.ts` (tabla `VALE_EN` estado por operación, con las filas de cobros y adicionales ya escritas), `validar.ts` (texto hasta 200, un solo validador de montos, fechas, teléfono; copia de `normalizarTelefono` y `esFechaDeCalendario` sin tocar `src/tareas-operativas/`), `fechas.ts` (`hoyEnCali`), `tipos.ts`, `errores.ts`, `obras.test.ts`.
+- Apoyo y recorrido: `tests/apoyo/datos-de-obras.ts`, `tests/recorrido/seguimiento-obra.test.ts` (2 pruebas de recorrido: camino principal y caso que falla).
+- Editado: `stryker.config.json` (glob `src/obras/*.ts` y exclusión `!src/obras/*.test.ts`, dos líneas en `mutate`).
+- Modelo listo para 002b y 002c: la obra trae `creadaEn`, `terminadaEn`, `valorBase`, `valorAprobado` (= base), `historial`; el hito trae `fechaMeta`, `listo`, `listoEn`.
+
+**Cómo se hizo el rojo.** Con un esqueleto de `obras.ts` que compila pero devuelve valores vacíos y no lanza nada. Se escribió y corrió cada grupo de escenarios (obra y condiciones, hitos, terminación, separación) antes de su código. Las pruebas de los esquemas son un `it.each`/`describe.each` con el nombre del escenario. Los errores se comparan con `toEqual`/`toBeInstanceOf`; la obra nunca se compara entera con `toEqual` contra un literal (se usa `toMatchObject` o campos; `toEqual` solo contra una copia previa de la misma obra para "no cambió nada").
+
+| Escenario (prueba en `obras.test.ts`) | Rojo (mensaje de la falla) | Verde |
+| --- | --- | --- |
+| el administrador registra la obra aprobada por el consejo | `expected {} to match object { …(11) }` | sí |
+| los datos inválidos de la obra se rechazan (16 filas) | `expected function to throw an error, but it didn't` | sí |
+| quién aprobó es opcional y se guarda sin espacios sobrantes | `expected [ undefined, undefined, undefined ] to deeply equal [ '', '', '' ]` | sí |
+| los textos se guardan sin espacios sobrantes | `expected undefined to be 'Pintura de fachada Torre 2'` | sí |
+| una fecha de entrega anterior a hoy en Cali se rechaza | `expected function to throw an error, but it didn't` | sí |
+| cambiar lo que se pasó después de registrar no cambia el módulo | `TypeError: Cannot read properties of undefined (reading 'proveedor')` (el esqueleto no guardaba nada) | sí |
+| el administrador cambia la fecha de entrega y el valor base, y queda historial | `expected {} to match object { fechaEntrega: '2027-01-15', …(2) }` | sí |
+| un cambio inválido de entrega o valor se rechaza y no cambia nada (8 filas) | `expected function to throw an error, but it didn't` | sí |
+| los hitos tienen nombre libre y fecha meta opcional, y se agregan en orden | `expected [] to deeply equal [ 'Remover fachada actual', …(3) ]` | sí |
+| un hito con datos inválidos se rechaza (5 filas) | `expected function to throw an error, but it didn't` | sí |
+| el administrador marca como listo un hito sin fecha meta y otro con fecha | `expected [] to deeply equal [ true, false, false ]` | sí |
+| marcar otra vez un hito listo no cambia nada | `expected undefined to match object { listo: true, …(1) }` | sí |
+| el administrador desmarca un hito | `expected undefined to match object { id: undefined, …(2) }` | sí |
+| el administrador renombra un hito y le cambia la fecha meta | `expected undefined to match object { id: undefined, …(2) }` | sí |
+| el administrador quita un hito | `expected [] to deeply equal [ 'Remover fachada actual', …(1) ]` | sí |
+| un hito que no existe o es de otra obra se rechaza (5 operaciones x 2 ids) | `expected function to throw an error, but it didn't` | sí |
+| el administrador termina una obra con todos los hitos listos | `expected undefined to be 'Terminada'` | sí |
+| el administrador termina una obra sin hitos | `expected undefined to be 'Terminada'` | sí |
+| se puede terminar con hitos sin marcar | `expected undefined to be 'Terminada'` | sí |
+| una obra Terminada no acepta cambios de hitos, fechas ni valores (9 filas) | `expected function to throw an error, but it didn't` | sí |
+| marcar el último hito no termina la obra | pasó de entrada (ninguna operación cierra la obra sola); rota a mano: en `marcarHito`, cerrar la obra si todos los hitos están listos, dio `expected 'Terminada' to be 'En curso'`; restaurado | sí |
+| un administrador no registra obras en un conjunto ajeno | pasó de entrada (la validez del dueño se escribió al registrar); rota a mano: quitar `c.administradorId === administradorId` en `registrarObra`, falló 1 prueba; restaurado | sí |
+| un administrador no cambia una obra de otro (9 filas) | pasó de entrada (la prueba de la obra propia ya exigía el dueño en `buscar`); rota a mano: quitar la comprobación del dueño en `buscar`, fallaron 13 pruebas; restaurado | sí |
+| una obra o un administrador que no existen dan el mismo error que una obra ajena | pasó de entrada; cubierta por `buscar`, rota a mano igual que la anterior (13 fallas) | sí |
+| "no encontrado" gana sobre los otros errores (3 filas) | pasó de entrada; rota a mano: revisar el estado antes del dueño en `paraHito`, falló 1 prueba; y con la rotura de `buscar` | sí |
+| un administrador no ve obras de un conjunto que no es suyo | pasó de entrada; rota a mano: quitar el `throw new NoEncontrado()` de `obrasDe` falló 1; quitar el filtro por administrador falló 2 | sí |
+| un conjunto con el mismo nombre de otro administrador no mezcla obras | pasó de entrada; cubierta por la rotura del filtro de `obrasDe` (2 fallas) | sí |
+| lo que devuelven las operaciones no cambia las obras | pasó de entrada (`copia` ya usa `structuredClone`); rota a mano: `copia` devuelve el mismo objeto, `expected [ { …(14) } ] to deeply equal …`, falló 1; restaurado | sí |
+| cambiar lo que se pasó en la lista de conjuntos (parte de "cambiar lo que se pasó…") | rota a mano: usar `recibidos` sin copiar, falló 1 | sí |
+
+Los dos recorridos de `tests/recorrido/seguimiento-obra.test.ts` se escribieron al final con el módulo ya hecho y pasaron de entrada; reproducen lo que ya cubren las pruebas de arriba, a través de la interfaz pública.
+
+**Escenarios cubiertos:** los 28 de 002a (el conteo del plan cuenta los esquemas como uno: obra y condiciones 8, hitos 8, terminación 5, separación 7). En `obras.test.ts` hay 81 pruebas contando cada fila de los esquemas.
+
+**Resultados (Node 24)**
+- `npm test -- src/obras`: 81 pruebas pasan.
+- `npm test -- tests/recorrido`: 4 pasan (2 de la 001 y 2 de la 002a).
+- `npm run typecheck`: sin errores.
+- `npm test` (suite completa): 6 archivos, 160 pruebas pasan, 0 fallan.
+- Mutación: no la corrí (es del probador).
+
+**Desvíos del plan**
+- El rojo se hizo por grupos de escenarios (cuatro rondas) y no una prueba por vez; en cada ronda las pruebas se vieron fallar por afirmación contra un esqueleto antes de escribir el código.
+- Las 14 pruebas de separación pasaron de entrada porque el dueño del conjunto es parte de `buscar` y `registrarObra`, que se necesitaban desde la primera ronda; se demostró a mano que pueden fallar (tabla).
+- `cambiarCondiciones` guarda una entrada de historial por cada campo recibido, aunque el valor no cambie (el plan decía "campo cambiado" sin cubrir el caso de valor igual). Si se prefiere saltar los iguales, es un cambio chico más una prueba.
+- `agregarHito`, `renombrarHito`, etc. devuelven la obra completa (copia), no solo el hito.
+- Sin cambios fuera de `src/obras/`, `tests/apoyo/datos-de-obras.ts`, `tests/recorrido/seguimiento-obra.test.ts` y el glob de `stryker.config.json`.
+- Atención 002c: `cambiarCondiciones` ya calcula `valorAprobado = nuevaBase + (valorAprobado - valorBase)` para conservar los adicionales; en 002a esa suma da siempre la base y no tiene prueba que la distinga (002c la cubre con su escenario de adicionales). Las filas de cobros y adicionales de `VALE_EN` no se usan hasta 002c.
 
 ### 002b
 
