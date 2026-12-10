@@ -787,6 +787,49 @@ Los dos recorridos de `tests/recorrido/seguimiento-obra.test.ts` se escribieron 
 - Sin cambios fuera de `src/obras/`, `tests/apoyo/datos-de-obras.ts`, `tests/recorrido/seguimiento-obra.test.ts` y el glob de `stryker.config.json`.
 - Atención 002c: `cambiarCondiciones` ya calcula `valorAprobado = nuevaBase + (valorAprobado - valorBase)` para conservar los adicionales; en 002a esa suma da siempre la base y no tiene prueba que la distinga (002c la cubre con su escenario de adicionales). Las filas de cobros y adicionales de `VALE_EN` no se usan hasta 002c.
 
+#### Corrección tras la primera revisión (2026-12-10)
+
+Corregido el bloqueante (umbral de mutación por archivo) y los menores que eran pruebas faltantes. Solo se tocó `src/obras/obras.ts` (una línea), `src/obras/obras.test.ts` y la ficha; los dos recorridos no cambiaron.
+
+**Cambio de código (TDD, rojo primero):** `registrarObra` con `null`, `undefined`, un texto o un número como datos lanza `DatoInvalido('Faltan los datos de la obra')`. La comprobación va después de la del conjunto, para que un conjunto ajeno siga dando "no encontrado".
+
+| Escenario (prueba en `obras.test.ts`) | Rojo | Verde |
+| --- | --- | --- |
+| registrar la obra con null / undefined / un texto / un número como datos (4 filas) | `expected TypeError: Cannot read properties of null… to be an instance of DatoInvalido`; con texto y número: `expected 'el valor aprobado debe ser un número …' to be 'Faltan los datos de la obra'` | sí |
+| un conjunto ajeno sigue dando "no encontrado" aunque los datos sean null | pasó de entrada (la validación del dueño va primero); rota a mano: poner la comprobación de datos antes de la del conjunto, `expected DatoInvalido: Faltan los datos de la obra to deeply equal NoEncontrado: no encontrado`; restaurado | sí |
+| renombrar un hito a su mismo nombre / con otras mayúsculas (2 filas) | pasó de entrada; rota a mano: quitar `h.id !== hitoId &&` en `nombreDeHito`, fallaron 2 | sí |
+| cambiar solo la fecha de entrega: una entrada de historial, el valor no cambia | pasó de entrada; rota a mano: validar el valor base aunque no venga, falló 1; y `if (nuevaBase !== undefined)` a `if (true)`, falló 1 | sí |
+| cambiar solo el valor base: una entrada de historial, la entrega no cambia | pasó de entrada; rota a mano: validar la entrega aunque no venga, fallaron 2; y `if (nuevaEntrega !== undefined)` a `if (true)`, falló 1 | sí |
+| `obrasDe` de un administrador sin conjuntos da `[]` | pasó de entrada; rota a mano: quitar `&& conjuntoId !== undefined` del `throw`, falló 1 | sí |
+| `obrasDe` de un conjunto propio sin obras da `[]` | pasó de entrada; rota a mano: lanzar `NoEncontrado` también sin `suyos.length === 0` (solo con `conjuntoId`), fallaron 8 | sí |
+| una obra sin identificar da "no encontrado" | pasó de entrada; rota a mano: la lista de obras empieza con un elemento falso, falló 1 | sí |
+| los tres errores tienen su nombre y su mensaje | pasó de entrada; rota a mano: mensaje de `NoEncontrado` vacío, falló 1; nombre de `TransicionInvalida` vacío, falló 1 | sí |
+| registrar con X dice "mensaje" (12 filas: obra, proveedor, quién aprobó, valor, entrega) | pasó de entrada; rota a mano: nombre del campo vacío en `registrarObra`, fallaron 4; texto que no es texto aceptado, fallaron 2 | sí |
+| los cambios y los hitos inválidos dicen qué campo falló | pasó de entrada; cubierta por la rotura anterior del nombre del campo y por la mutación (todas las cadenas de `obras.ts` y `validar.ts` mueren) | sí |
+| teléfono del proveedor: 10 válidos con su forma guardada | pasó de entrada; rota a mano: buscar `+` al final en vez de al principio, fallaron 6 | sí |
+| teléfono del proveedor: 17 rechazados (letras, largos, 57 sin ser colombiano, internacional de 7 y 16 dígitos) | pasó de entrada; rotas a mano: regex sin `^` de `COLOMBIANO`, falló 1; regex de dígitos sin `^`, falló 1; rango internacional 7 a 16, fallaron 2 | sí |
+| la fecha no es de calendario (9 filas) y 29 de febrero bisiesto sí | pasó de entrada; rotas a mano: regex de fecha sin `^`, falló 1; `\|\|` en vez de `&&` entre mes y día, falló 1 | sí |
+| un nombre de obra de exactamente 200 letras se acepta | pasó de entrada; rota a mano: `>=` en vez de `>`, falló 1 | sí |
+| recorrido 1 (camino principal) | pasó de entrada; rota a mano: `marcarHito` termina la obra cuando todos los hitos están listos, `expected 'Terminada' to be 'En curso'`; restaurado | sí |
+| recorrido 2 (caso que falla) | pasó de entrada; rota a mano: quitar la comprobación del dueño en `buscar`, `expected function to throw an error, but it didn't`; restaurado | sí |
+
+**Mutación por archivo** (`npm run mutation -- --mutate "src/obras/*.ts,!src/obras/*.test.ts"`, antes y después)
+
+| Archivo | Antes | Después |
+| --- | --- | --- |
+| `errores.ts` | 42,86 % | 100 % |
+| `fechas.ts` | 100 % | 100 % |
+| `obras.ts` | 88,75 % | 99,41 % |
+| `validar.ts` | 63,01 % | 95,21 % |
+| Total | 76,18 % | 97,56 % |
+
+Sobreviven 8 mutantes, todos sin forma de matarlos desde la interfaz: `obras.ts` `nuevaBase - (…)` (la diferencia de adicionales vale siempre 0 hasta 002c); `validar.ts` en `esFechaDeCalendario` las comprobaciones de año y de día son redundantes con la del mes (4 mutantes y la variante `||` del año); `startsWith('57') && (true)` (un número con 57 y 12 dígitos sin `+` da el mismo resultado por las dos ramas); y el `typeof` previo de `monto` y de `fecha` (la función siguiente ya rechaza lo que no es número o texto).
+
+**Resultados (Node 24)**
+- `npm test -- src/obras`: 145 pruebas pasan (81 antes).
+- `npm test` (suite completa): 6 archivos, 224 pruebas pasan, 0 fallan.
+- `npm run typecheck`: sin errores.
+
 ### 002b
 
 ### 002c
@@ -794,6 +837,32 @@ Los dos recorridos de `tests/recorrido/seguimiento-obra.test.ts` se escribieron 
 ## Revisión
 
 ### 002a
+
+#### Primera vuelta (2026-12-10, agente `revisor` en Sonnet con contexto limpio, respuesta pegada tal cual)
+
+Nota de la sesión principal: la revisión en sesión aparte (`claude -p --agent revisor`) no pudo correr en este contenedor porque Claude Code no tiene sesión iniciada dentro de él ("Authentication error"). Se usó el subagente `revisor`, que arranca con contexto limpio y solo recibió la ruta de la ficha y el commit.
+
+Resultado: con bloqueantes
+
+Bloqueantes
+- [stryker.config.json con src/obras/validar.ts y src/obras/errores.ts] `npm run mutation` con el glob `src/obras/*.ts` da 76,18 % en total y sale con error (`break` 80). Por archivo: `validar.ts` 63,01 %, `errores.ts` 42,86 %, `obras.ts` 88,75 %, `fechas.ts` 100 %. Faltan pruebas:
+  - `COLOMBIANO` en `validar.ts:6` (sin `^`, sin `$`, `60\d` en vez de `60\d{8}`): falta un fijo `60…`, un número con `+57` o `57` al inicio, uno con letras o de más dígitos y uno internacional.
+  - Mensajes y `name` de los tres errores de `errores.ts`: comparar el mensaje o `toEqual` contra el error completo.
+  - Textos de campo en `validar.texto`, `validar.monto` y `validar.fecha` (`obras.ts:43,53,57,61,62,75,76,95,108`, `validar.ts:34,47,53,60,66`): comprobar que el mensaje nombra el campo.
+
+Menores
+- [obras.ts:44] Falta probar renombrar un hito a su mismo nombre o cambiándole solo mayúsculas (debe aceptarse).
+- [obras.ts:75-82] Falta probar que cambiar solo la entrega o solo la base deja una sola entrada de historial y no toca el otro campo.
+- [obras.ts:85] `nuevaBase + (valorAprobado - valorBase)` queda para 002c.
+- [obras.ts:14, 145] Falta probar que `obrasDe` de un administrador sin conjuntos devuelve `[]`, y con un conjunto propio sin obras también.
+- [validar.ts:8,21] Copias de `src/tareas-operativas/`, como pide el plan.
+- [obras.ts:51-70] `registrarObra(…, null)` lanza `TypeError`, no `DatoInvalido`.
+- [tests/recorrido/seguimiento-obra.test.ts] Los dos recorridos pasaron de entrada sin rotura a mano.
+- Tabla rojo/verde completa para los 28 escenarios.
+
+Escenarios sin prueba: ninguno.
+
+Veredicto: comportamiento correcto; el bloqueante es solo el umbral de mutación por archivo.
 
 ### 002b
 

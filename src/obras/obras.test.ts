@@ -429,3 +429,201 @@ describe('Separación por administrador', () => {
     expect(modulo.obrasDe(GLORIA)).toEqual([original]);
   });
 });
+
+describe('Corrección tras la primera revisión: datos que no son un objeto', () => {
+  it.each<[string, unknown]>([
+    ['null', null],
+    ['undefined', undefined],
+    ['un texto', 'Pintura de fachada'],
+    ['un número', 48_000_000],
+  ])('registrar la obra con %s como datos da DatoInvalido y no guarda nada', (_nombre, datos) => {
+    const { modulo } = nuevoModulo();
+
+    const error = falla(() => modulo.registrarObra(GLORIA, ALMENDROS, datos as never));
+
+    expect(error).toBeInstanceOf(DatoInvalido);
+    expect((error as Error).message).toBe('Faltan los datos de la obra');
+    expect(modulo.obrasDe(GLORIA)).toEqual([]);
+  });
+
+  it('un conjunto ajeno sigue dando "no encontrado" aunque los datos sean null', () => {
+    const { modulo } = nuevoModulo();
+
+    expect(falla(() => modulo.registrarObra(GLORIA, 'pance', null as never))).toEqual(new NoEncontrado());
+  });
+});
+
+describe('Corrección tras la primera revisión: nombres de hito y cambios de un solo campo', () => {
+  it.each([
+    ['su mismo nombre', 'Preparar fachada'],
+    ['su nombre con otras mayúsculas', 'PREPARAR FACHADA'],
+  ])('renombrar un hito a %s se acepta', (_nombre, nuevo) => {
+    const { modulo, obra, preparar } = conTresHitos();
+
+    const cambiada = modulo.renombrarHito(GLORIA, obra.id, preparar, nuevo);
+
+    expect(cambiada.hitos[1]).toMatchObject({ id: preparar, nombre: nuevo });
+  });
+
+  it('cambiar solo la fecha de entrega deja una entrada de historial y no toca el valor', () => {
+    const { reloj, modulo, obra } = conObra();
+    reloj.mover('2026-12-11T10:00-05:00');
+
+    const cambiada = modulo.cambiarCondiciones(GLORIA, obra.id, { fechaEntrega: '2027-01-15' });
+
+    expect(cambiada).toMatchObject({ fechaEntrega: '2027-01-15', valorBase: 48_000_000, valorAprobado: 48_000_000 });
+    expect(cambiada.historial).toEqual([{ campo: 'fechaEntrega', antes: '2026-12-30', despues: '2027-01-15', cuando: en('2026-12-11T10:00-05:00') }]);
+  });
+
+  it('cambiar solo el valor base deja una entrada de historial y no toca la entrega', () => {
+    const { reloj, modulo, obra } = conObra();
+    reloj.mover('2026-12-11T10:00-05:00');
+
+    const cambiada = modulo.cambiarCondiciones(GLORIA, obra.id, { valorBase: 50_000_000 });
+
+    expect(cambiada).toMatchObject({ fechaEntrega: '2026-12-30', valorBase: 50_000_000, valorAprobado: 50_000_000 });
+    expect(cambiada.historial).toEqual([{ campo: 'valorBase', antes: 48_000_000, despues: 50_000_000, cuando: en('2026-12-11T10:00-05:00') }]);
+  });
+});
+
+describe('Corrección tras la primera revisión: obrasDe sin obras', () => {
+  it('un administrador sin conjuntos recibe una lista vacía', () => {
+    const { modulo } = nuevoModulo();
+    modulo.registrarObra(GLORIA, ALMENDROS, obraDeEjemplo());
+
+    expect(modulo.obrasDe('administrador-sin-conjuntos')).toEqual([]);
+  });
+
+  it('un conjunto propio sin obras da una lista vacía, y el otro conjunto no se mezcla', () => {
+    const { modulo } = nuevoModulo();
+    modulo.registrarObra(GLORIA, ALMENDROS, obraDeEjemplo());
+
+    expect(modulo.obrasDe(GLORIA, 'lili')).toEqual([]);
+  });
+
+  it('una obra sin identificar da "no encontrado"', () => {
+    const { modulo } = nuevoModulo();
+    modulo.registrarObra(GLORIA, ALMENDROS, obraDeEjemplo());
+
+    expect(falla(() => modulo.marcarTerminada(GLORIA, undefined as never))).toEqual(new NoEncontrado());
+  });
+});
+
+describe('Corrección tras la primera revisión: los errores dicen qué falló', () => {
+  it('los tres errores tienen su nombre y su mensaje', () => {
+    const { modulo, obra } = conObra();
+    modulo.marcarTerminada(GLORIA, obra.id);
+
+    const noEncontrado = falla(() => modulo.marcarTerminada(HERNAN, obra.id)) as Error;
+    const transicion = falla(() => modulo.marcarTerminada(GLORIA, obra.id)) as Error;
+    const dato = falla(() => modulo.registrarObra(GLORIA, ALMENDROS, obraDeEjemplo({ nombre: ' ' }))) as Error;
+
+    expect([noEncontrado.name, noEncontrado.message]).toEqual(['NoEncontrado', 'no encontrado']);
+    expect([transicion.name, transicion.message]).toEqual(['TransicionInvalida', 'No se puede marcar terminada una obra en estado Terminada']);
+    expect([dato.name, dato.message]).toEqual(['DatoInvalido', 'Falta el nombre de la obra']);
+  });
+
+  it.each<[string, Record<string, unknown>, string]>([
+    ['nombre de obra vacío', { nombre: ' ' }, 'Falta el nombre de la obra'],
+    ['nombre de obra que no es texto', { nombre: 123 }, 'Falta el nombre de la obra'],
+    ['nombre de obra largo', { nombre: 'a'.repeat(201) }, 'el nombre de la obra es muy largo (hasta 200 letras)'],
+    ['nombre de proveedor vacío', { proveedor: { nombre: ' ', telefono: '3205556677' } }, 'Falta el nombre del proveedor'],
+    ['teléfono del proveedor malo', { proveedor: { nombre: 'Fachadas Cali', telefono: '123' } }, 'El teléfono del proveedor no es válido'],
+    ['proveedor que no existe', { proveedor: null }, 'El teléfono del proveedor no es válido'],
+    ['quién aprobó largo', { aprobadoPor: 'a'.repeat(201) }, 'quién aprobó es muy largo (hasta 200 letras)'],
+    ['quién aprobó que no es texto', { aprobadoPor: 5 }, 'Falta quién aprobó'],
+    ['valor aprobado malo', { valorAprobado: 0 }, 'el valor aprobado debe ser un número entero de pesos, mayor que cero'],
+    ['entrega mal escrita', { fechaEntrega: '30/12/2026' }, 'La fecha de entrega no es válida'],
+    ['entrega que no es texto', { fechaEntrega: 20261230 }, 'La fecha de entrega no es válida'],
+    ['entrega que ya pasó', { fechaEntrega: '2026-12-09' }, 'La fecha de entrega ya pasó'],
+  ])('registrar con %s dice "%s"', (_nombre, cambios, mensaje) => {
+    const { modulo } = nuevoModulo();
+
+    expect((falla(() => modulo.registrarObra(GLORIA, ALMENDROS, obraDeEjemplo(cambios))) as Error).message).toBe(mensaje);
+  });
+
+  it('los cambios y los hitos inválidos dicen qué campo falló', () => {
+    const { modulo, obra, preparar } = conTresHitos();
+    const mensaje = (operacion: () => unknown) => (falla(operacion) as Error).message;
+
+    expect(mensaje(() => modulo.cambiarCondiciones(GLORIA, obra.id, { fechaEntrega: '15/01/2027' }))).toBe('La fecha de entrega no es válida');
+    expect(mensaje(() => modulo.cambiarCondiciones(GLORIA, obra.id, { valorBase: 0 }))).toBe('el valor base debe ser un número entero de pesos, mayor que cero');
+    expect(mensaje(() => modulo.agregarHito(GLORIA, obra.id, { nombre: ' ' }))).toBe('Falta el nombre del hito');
+    expect(mensaje(() => modulo.agregarHito(GLORIA, obra.id, { nombre: 'preparar fachada' }))).toBe('Ya hay un hito "preparar fachada" en esta obra');
+    expect(mensaje(() => modulo.agregarHito(GLORIA, obra.id, { nombre: 'Pintar', fechaMeta: '18/12/2026' }))).toBe('La fecha de la meta del hito no es válida');
+    expect(mensaje(() => modulo.ponerFechaMeta(GLORIA, obra.id, preparar, '18/12/2026'))).toBe('La fecha de la meta del hito no es válida');
+  });
+});
+
+describe('Corrección tras la primera revisión: teléfono del proveedor', () => {
+  const telefonoGuardado = (telefono: string) => {
+    const { modulo } = nuevoModulo();
+    return modulo.registrarObra(GLORIA, ALMENDROS, obraDeEjemplo({ proveedor: { nombre: 'Fachadas Cali', telefono } })).proveedor.telefono;
+  };
+
+  it.each([
+    ['celular', '3205556677', '+573205556677'],
+    ['celular con espacios y guiones', '(320) 555-66.77', '+573205556677'],
+    ['fijo de Cali', '6023334455', '+576023334455'],
+    ['celular con +57', '+57 320 555 6677', '+573205556677'],
+    ['celular con 57 al inicio', '573205556677', '+573205556677'],
+    ['fijo con +57', '+576023334455', '+576023334455'],
+    ['internacional de 11 dígitos', '+1 202 555 0123', '+12025550123'],
+    ['internacional de 8 dígitos', '+12345678', '+12345678'],
+    ['internacional de 15 dígitos', '+123456789012345', '+123456789012345'],
+    ['internacional de 10 dígitos que no empieza por 57', '+3205556677', '+3205556677'],
+  ])('se acepta y se guarda con +: %s', (_nombre, entrada, esperado) => {
+    expect(telefonoGuardado(entrada)).toBe(esperado);
+  });
+
+  it.each([
+    ['con letras al final', '320555667a'],
+    ['con letras al principio', 'a3205556677'],
+    ['con letras en medio', '320abc6677'],
+    ['de 9 dígitos', '320555667'],
+    ['de 11 dígitos', '32055566778'],
+    ['fijo que empieza por 60 pero de 9 dígitos', '602333445'],
+    ['que empieza por 57 sin ser colombiano', '575555555555'],
+    ['con +57 y número malo', '+57 123'],
+    ['con +57 y 13 dígitos', '+5712345678901'],
+    ['internacional de 7 dígitos', '+1234567'],
+    ['internacional de 16 dígitos', '+1234567890123456'],
+    ['internacional con letras al final', '+12345678901a'],
+    ['internacional con letras al principio', '+a12345678'],
+    ['sin + que no es colombiano', '12345678'],
+    ['con el + al final', '3205556677+'],
+    ['de 12 dígitos que no empieza por 57', '993205556677'],
+    ['solo el +', '+'],
+  ])('se rechaza: %s', (_nombre, entrada) => {
+    const { modulo } = nuevoModulo();
+
+    const error = falla(() => modulo.registrarObra(GLORIA, ALMENDROS, obraDeEjemplo({ proveedor: { nombre: 'Fachadas Cali', telefono: entrada } })));
+
+    expect((error as Error).message).toBe('El teléfono del proveedor no es válido');
+  });
+});
+
+describe('Corrección tras la primera revisión: fechas de calendario', () => {
+  it.each(['2026-12-30x', 'x2026-12-30', '2026-12-301', '2026-13-10', '2026-00-10', '2026-12-00', '2026-04-31', '2027-02-29', ''])(
+    'la fecha de entrega %j no es de calendario',
+    (fecha) => {
+      const { modulo } = nuevoModulo();
+
+      expect(falla(() => modulo.registrarObra(GLORIA, ALMENDROS, obraDeEjemplo({ fechaEntrega: fecha })))).toBeInstanceOf(DatoInvalido);
+    },
+  );
+
+  it('el 29 de febrero de un año bisiesto sí es de calendario', () => {
+    const { modulo } = nuevoModulo();
+
+    expect(modulo.registrarObra(GLORIA, ALMENDROS, obraDeEjemplo({ fechaEntrega: '2028-02-29' })).fechaEntrega).toBe('2028-02-29');
+  });
+});
+
+describe('Corrección tras la primera revisión: borde de 200 letras', () => {
+  it('un nombre de obra de exactamente 200 letras se acepta', () => {
+    const { modulo } = nuevoModulo();
+
+    expect(modulo.registrarObra(GLORIA, ALMENDROS, obraDeEjemplo({ nombre: 'a'.repeat(200) })).nombre).toHaveLength(200);
+  });
+});

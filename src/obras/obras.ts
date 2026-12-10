@@ -50,6 +50,7 @@ export function crearObras({ reloj, conjuntos: recibidos }: Configuracion) {
   return {
     registrarObra(administradorId: string, conjuntoId: string, datos: DatosObra): Obra {
       if (!conjuntos.some((c) => c.id === conjuntoId && c.administradorId === administradorId)) throw new NoEncontrado();
+      if (typeof datos !== 'object' || datos === null) throw new DatoInvalido('Faltan los datos de la obra');
       const valorBase = validar.monto(datos.valorAprobado, 'el valor aprobado');
       const obra: Obra = {
         id: crypto.randomUUID(),
