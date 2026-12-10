@@ -832,6 +832,46 @@ Sobreviven 8 mutantes, todos sin forma de matarlos desde la interfaz: `obras.ts`
 
 ### 002b
 
+Implementador (2026-12-10). Solo 002b: colores. Nada de plata.
+
+**Archivos**
+- Nuevos: `src/obras/colores.ts` (`colorDe(obra, hoy)`: color y motivos), `src/obras/colores.test.ts` (10 pruebas, una por escenario, por la interfaz pública `obrasDe`), `tests/recorrido/seguimiento-obra-colores.test.ts` (2 recorridos).
+- Editados, solo líneas aditivas: `src/obras/tipos.ts` (tipo `Color`, constantes `MOTIVO_ENTREGA` y `motivoHitoAtrasado`, tipo `ObraConColor`) y `src/obras/obras.ts` (`obrasDe` suma `color`, solo si hay, y `motivosColor`, con el "hoy" de Cali del reloj).
+- Editado fuera del plan: 5 afirmaciones de `src/obras/obras.test.ts` (líneas 142, 175, 228, 357 y 376) pasaron de `toEqual([obra])` a `toMatchObject([obra])`, porque `obrasDe` ahora trae `motivosColor` y la obra devuelta por las operaciones no.
+
+**Rojo.** Con un esqueleto de `colorDe` que devuelve siempre "sin color" y `obrasDe` ya cableado: 9 de 10 pruebas fallaron por afirmación.
+
+| Escenario (prueba en `colores.test.ts`) | Rojo (mensaje de la falla) | Verde |
+| --- | --- | --- |
+| un hito sin marcar pasa su fecha meta y la obra se pone amarilla | `expected undefined to be 'Amarillo'` | sí |
+| un hito sin fecha meta o ya listo nunca atrasa la obra, y una obra sin hitos nunca es amarilla | pasó de entrada (el esqueleto nunca da color); rota a mano: quitar `!h.listo &&`, `expected 'Amarillo' to be undefined`; y forzar siempre amarillo, `expected 'Amarillo' to be undefined`; restaurado | sí |
+| marcar el hito atrasado quita el amarillo | `expected undefined to be 'Amarillo'` | sí |
+| la obra pasa la fecha de entrega y se pone roja | `expected undefined to be 'Rojo'` | sí |
+| una obra sin hitos también se pone roja al pasar la entrega | `expected undefined to be 'Rojo'` | sí |
+| el rojo gana al amarillo | `expected undefined to be 'Rojo'` | sí |
+| cambiar las fechas saca la obra del color | `expected undefined to be 'Rojo'` | sí |
+| una obra Terminada no tiene color aunque haya pasado la entrega | `expected undefined to be 'Rojo'` | sí |
+| un hito que nace atrasado pone la obra amarilla en la misma consulta | `expected undefined to be 'Amarillo'` | sí |
+| desmarcar un hito vencido devuelve el amarillo | `expected undefined to be 'Amarillo'` | sí |
+| recorrido 1 (amarilla el 19, se quita, roja el 31) | pasó de entrada (se escribió con el módulo hecho); rota a mano: quitar `!h.listo &&`, `expected 'Amarillo' to be undefined`; restaurado (cambiar `>` por `>=` no lo rompe: ese borde lo cubren las pruebas de `colores.test.ts`) | sí |
+| recorrido 2 (hito sin fecha no atrasa) | pasó de entrada; rota a mano: `hoy > (h.fechaMeta ?? "0")`, `expected 'Amarillo' to be undefined`; restaurado | sí |
+
+El borde 23:59 y 0:00 en Cali lo cubren las dos primeras filas con amarillo y rojo. La prueba de "Terminada sin color" se vio fallar solo contra el esqueleto; no se rompió a mano la línea de `Terminada`, pero la mutación la cubre (no sobrevive).
+
+**Escenarios cubiertos:** los 10 de 002b.
+
+**Resultados (Node 24)**
+- `npm run typecheck`: sin errores.
+- `npm test`: 8 archivos, 236 pruebas pasan, 0 fallan.
+- Mutación (`npm run mutation -- --mutate "src/obras/*.ts,!src/obras/*.test.ts"`, total 97,61 %, supera el 80 %): `colores.ts` 97,44 %, `errores.ts` 100 %, `fechas.ts` 100 %, `obras.ts` 99,43 %, `tipos.ts` 100 %, `validar.ts` 95,21 %.
+- Sobrevivientes de 002b: 1 en `colores.ts:11` (`h.fechaMeta !== undefined` cambiado por `true`): equivalente, porque `hoy > undefined` ya da falso. Los demás son los de 002a, sin cambios.
+
+**Desvíos del plan**
+- El rojo se hizo por grupo (esqueleto y las 10 pruebas a la vez), no una prueba por vez.
+- Orden de motivos: primero la entrega, luego un motivo por cada hito atrasado, en el orden de los hitos.
+- Sin color: `color` no existe en el objeto (queda `undefined`) y `motivosColor` es `[]`.
+- `obrasDe` devuelve `ObraConColor[]`; las demás operaciones siguen devolviendo `Obra`, sin color.
+
 ### 002c
 
 ## Revisión

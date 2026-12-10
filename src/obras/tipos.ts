@@ -51,3 +51,11 @@ export interface DatosObra {
   fechaEntrega: string;
   aprobadoPor?: string;
 }
+
+export type Color = 'Amarillo' | 'Rojo';
+
+export const MOTIVO_ENTREGA = 'pasó la fecha de entrega';
+export const motivoHitoAtrasado = (nombre: string) => `hito atrasado: ${nombre}`;
+
+/** Lo que ve el administrador al consultar: la obra y su color (sin color si no hay nada atrasado). */
+export type ObraConColor = Obra & { color?: Color; motivosColor: string[] };

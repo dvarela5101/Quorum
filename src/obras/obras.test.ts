@@ -139,7 +139,7 @@ describe('Obra y condiciones', () => {
     const { modulo, obra } = conObra('2026-12-10T23:00-05:00');
 
     expect(() => modulo.cambiarCondiciones(GLORIA, obra.id, cambio as never)).toThrow(DatoInvalido);
-    expect(modulo.obrasDe(GLORIA)).toEqual([obra]);
+    expect(modulo.obrasDe(GLORIA)).toMatchObject([obra]);
   });
 });
 
@@ -172,7 +172,7 @@ describe('Hitos y quién los marca', () => {
     const con = modulo.agregarHito(GLORIA, obra.id, PREPARAR);
 
     expect(() => modulo.agregarHito(GLORIA, obra.id, hito as never)).toThrow(DatoInvalido);
-    expect(modulo.obrasDe(GLORIA, ALMENDROS)).toEqual([con]);
+    expect(modulo.obrasDe(GLORIA, ALMENDROS)).toMatchObject([con]);
   });
 
   it('el administrador marca como listo un hito sin fecha meta y otro con fecha', () => {
@@ -225,7 +225,7 @@ describe('Hitos y quién los marca', () => {
     ]) {
       expect(falla(intento)).toBeInstanceOf(DatoInvalido);
     }
-    expect(modulo.obrasDe(GLORIA, ALMENDROS)).toEqual([cambiada]);
+    expect(modulo.obrasDe(GLORIA, ALMENDROS)).toMatchObject([cambiada]);
   });
 
   it('el administrador quita un hito', () => {
@@ -354,7 +354,7 @@ describe('Separación por administrador', () => {
     const { obra, hitoId } = obraDeHernan(modulo);
 
     expect(falla(() => operacion(modulo, obra.id, hitoId))).toEqual(new NoEncontrado());
-    expect(modulo.obrasDe(HERNAN)).toEqual([obra]);
+    expect(modulo.obrasDe(HERNAN)).toMatchObject([obra]);
   });
 
   it('una obra o un administrador que no existen dan el mismo error que una obra ajena', () => {
@@ -373,7 +373,7 @@ describe('Separación por administrador', () => {
 
     for (const intento of todos) expect(falla(intento)).toEqual(ajeno);
     expect(ajeno).toEqual(new NoEncontrado());
-    expect(modulo.obrasDe(GLORIA, ALMENDROS)).toEqual([obra]);
+    expect(modulo.obrasDe(GLORIA, ALMENDROS)).toMatchObject([obra]);
   });
 
   it.each<[string, (m: Modulo, obraId: string) => unknown]>([

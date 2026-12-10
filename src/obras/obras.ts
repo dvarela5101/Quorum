@@ -2,7 +2,9 @@ import type { Reloj } from '../reloj.js';
 import { DatoInvalido, NoEncontrado, TransicionInvalida } from './errores.js';
 import { VALE_EN } from './reglas.js';
 import * as validar from './validar.js';
-import type { CambioDeCondicion, Conjunto, DatosObra, Hito, Obra } from './tipos.js';
+import { colorDe } from './colores.js';
+import { hoyEnCali } from './fechas.js';
+import type { CambioDeCondicion, Conjunto, DatosObra, Hito, Obra, ObraConColor } from './tipos.js';
 
 export interface Configuracion {
   reloj: Reloj;
@@ -139,12 +141,16 @@ export function crearObras({ reloj, conjuntos: recibidos }: Configuracion) {
       return copia(obra);
     },
 
-    obrasDe(administradorId: string, conjuntoId?: string): Obra[] {
+    obrasDe(administradorId: string, conjuntoId?: string): ObraConColor[] {
       const suyos = conjuntos
         .filter((c) => c.administradorId === administradorId && (conjuntoId === undefined || c.id === conjuntoId))
         .map((c) => c.id);
       if (suyos.length === 0 && conjuntoId !== undefined) throw new NoEncontrado();
-      return obras.filter((o) => suyos.includes(o.conjuntoId)).map(copia);
+      const hoy = hoyEnCali(reloj.ahora());
+      return obras.filter((o) => suyos.includes(o.conjuntoId)).map((o) => {
+        const { color, motivos } = colorDe(o, hoy);
+        return { ...copia(o), ...(color && { color }), motivosColor: motivos };
+      });
     },
   };
 }
