@@ -5,13 +5,14 @@ Fecha: 2026-12-10. Estado: aceptada.
 ## Contexto
 
 El ADR 0002 dejó abierto el framework web. La propuesta de frontend
-(`quorum-propuesta-frontend.md`) pedía React + Vite + TypeScript con CSS plano,
-sin librería de componentes, y dejaba como decisión abierta confirmar el stack
-en un ADR nuevo.
+(`docs/diseno/propuesta-frontend.md`) pedía React + Vite + TypeScript con CSS
+plano, sin librería de componentes, y dejaba como decisión abierta confirmar el
+stack en un ADR nuevo.
 
 Para llegar rápido a una interfaz navegable se generó el front con Lovable a
-partir de un prompt único (`prompt-lovable.md`). Lovable no produce "React +
-Vite pelado": entrega su plantilla por defecto, más pesada que lo propuesto.
+partir de un prompt único (`docs/diseno/prompt-lovable.md`). Lovable no produce
+"React + Vite pelado": entrega su plantilla por defecto, más pesada que lo
+propuesto.
 Entre ver algo corriendo hoy y respetar la propuesta al pie de la letra, se
 eligió integrar lo que Lovable generó tal cual (Camino 1).
 
@@ -24,6 +25,11 @@ Lovable:
 - **Estilos:** Tailwind CSS v4 junto con `web/src/tokens.css` como fuente de los
   colores de marca. `tokens.css` respeta los 13 tokens acordados en los dos
   temas (oscuro y claro), `prefers-color-scheme` y el override `data-tema`.
+  Ojo: hay dos `tokens.css`. El de `docs/diseno/` es la referencia completa de
+  diseño (incluye las fuentes Atkinson con `@font-face` y `unicode-range`); el
+  de `web/src/` solo trae los colores que generó Lovable y aún no incorpora las
+  fuentes. Al servir las fuentes en `web/` conviene alinear ambos para que no se
+  desincronicen.
 - **Componentes:** shadcn/ui (Radix) en `web/src/components/ui/`.
 - **Gestor de paquetes:** bun (`web/bun.lock`), no npm.
 - **Build y despliegue:** Nitro con destino Cloudflare Workers (configurado por
