@@ -27,6 +27,27 @@ export interface CambioDeCondicion {
   cuando: Date;
 }
 
+export type EstadoCobro = 'Registrado' | 'Anulado';
+export type EstadoAdicional = 'Pendiente' | 'Aprobado' | 'Rechazado';
+
+export interface Cobro {
+  id: string;
+  monto: number;
+  fecha: string;
+  estado: EstadoCobro;
+  anuladoEn?: Date;
+}
+
+/** Un imprevisto: queda Pendiente hasta que el administrador lo aprueba o lo rechaza. */
+export interface CobroAdicional {
+  id: string;
+  monto: number;
+  fecha: string;
+  motivo: string;
+  estado: EstadoAdicional;
+  resueltoEn?: Date;
+}
+
 export interface Obra {
   id: string;
   conjuntoId: string;
@@ -42,6 +63,12 @@ export interface Obra {
   terminadaEn?: Date;
   historial: CambioDeCondicion[];
   hitos: Hito[];
+  cobros: Cobro[];
+  cobrosAdicionales: CobroAdicional[];
+  /** Calculados con `recalcular` (plata.ts) tras cada cambio de plata. */
+  cobrado: number;
+  porCobrar: number;
+  adicionalesPendientes: CobroAdicional[];
 }
 
 export interface DatosObra {
