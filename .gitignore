@@ -1,0 +1,16 @@
+# Secretos: nunca al repositorio. Usa .env.example con valores falsos.
+.env
+.env.*
+!.env.example
+
+# Configuración local de Claude Code
+.claude/settings.local.json
+
+# Notas temporales de los agentes
+.scratch/
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
