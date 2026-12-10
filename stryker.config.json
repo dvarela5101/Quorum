@@ -9,7 +9,9 @@
     "src/tareas-operativas/telefono.ts",
     "src/tareas-operativas/fechas-bogota.ts",
     "src/obras/*.ts",
-    "!src/obras/*.test.ts"
+    "!src/obras/*.test.ts",
+    "src/solicitudes/*.ts",
+    "!src/solicitudes/*.test.ts"
   ],
   "reporters": ["clear-text", "progress", "html"],
   "thresholds": { "high": 90, "low": 80, "break": 80 }
