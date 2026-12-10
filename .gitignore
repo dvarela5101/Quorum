@@ -29,3 +29,8 @@ secrets/
 *.sqlite3
 *.db
 datos-reales/
+
+# Node y pruebas de mutación
+node_modules/
+reports/
+.stryker-tmp/

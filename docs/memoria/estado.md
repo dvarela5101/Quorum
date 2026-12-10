@@ -5,7 +5,8 @@ Memoria compartida entre personas y agentes, sin importar la herramienta que use
 ## Dónde vamos
 
 - 2026-12-09: repositorio creado, skills de mattpocock instaladas. Alcance v1 cerrado con Maria en 4 rondas de preguntas. Sin stack ni código.
-- Siguiente paso: primera ficha del ciclo, el ciclo de vida de una tarea operativa (reporte simulado, duplicados, estados, seguimiento a 24 h y cierre a 48 h), sin WhatsApp ni IA. Envío al proveedor fijo fuera de alcance mientras el tope esté pendiente. Resolver los [Pendiente] con la mamá de Maria.
+- 2026-12-10: ficha 001 partida en 001a y 001b. 001a cerrada: módulo en memoria `src/tareas-operativas` (reporte simulado, duplicados, estados, respuesta de quien reportó), 77 pruebas y 93,49 % de mutantes eliminados. Ver `docs/tareas/001-ciclo-de-vida-tarea-operativa.md`.
+- Siguiente paso: 001b (plazos de 24 y 48 h, "también preguntó", reasignación tras un "no"). Antes, revisar con Maria los puntos que quedaron para ella en la ficha: mensaje de tranquilidad para quien pregunta, reglas 5 y 6 y glosario que aún hablan de tope, "Peña" = "Pena", y los menores de la revisión.
 
 ## Decisiones
 
@@ -30,3 +31,10 @@ Las decisiones pendientes están marcadas [Pendiente] en `docs/producto/reglas-d
 ## Aprendizajes
 
 (Errores que no queremos repetir y preferencias de trabajo que salgan en el camino.)
+
+- Los subagentes corren en Sonnet; la sesión principal coordina y supervisa.
+- Solo la sesión principal instala paquetes, y solo el comando exacto aprobado en la ficha ("Instalación aprobada (fecha)"). Lo hace cumplir `.claude/hooks/instalaciones-aprobadas.mjs`: en modo automático las reglas `ask` no siempre preguntan.
+- Cada prueba se ve fallar antes de escribir el código (tabla rojo/verde en la ficha).
+- La revisión en sesión aparte necesita `--` antes del prompt: `claude -p --agent revisor --allowedTools "..." -- "prompt"`.
+- TypeScript 7 no trae la API que usa Stryker; quedó fijo en 6.0.3.
+- Un "código redundante" para subir la mutación puede no serlo: el `.trim()` de `zona.ts` hacía falta. Antes de quitar código por un mutante, buscar la entrada que lo distinga.

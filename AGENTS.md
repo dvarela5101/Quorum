@@ -15,7 +15,7 @@ Las reglas completas están en `docs/producto/reglas-de-negocio.md`, que es la f
 
 ## Estado
 
-Fase de definición. Todavía no hay código. Cada decisión de stack va en `docs/adr/`; actualiza aquí tecnologías y comandos.
+Primera tarea con código: `docs/tareas/001-ciclo-de-vida-tarea-operativa.md`. Cada decisión de stack va en `docs/adr/`; actualiza aquí tecnologías y comandos.
 
 ## Estructura
 
@@ -29,7 +29,14 @@ Fase de definición. Todavía no hay código. Cada decisión de stack va en `doc
 
 ## Tecnologías y comandos
 
-Monolito en TypeScript sobre Node.js, con Vitest, StrykerJS y Playwright (`docs/adr/0002-monolito-en-typescript.md`). Framework web, base de datos y proveedor de WhatsApp: por definir. Comandos: por definir con la primera tarea.
+Monolito en TypeScript sobre Node.js 24 (`.nvmrc`), con npm, Vitest, StrykerJS y Playwright (`docs/adr/0002-monolito-en-typescript.md`). Framework web, base de datos y proveedor de WhatsApp: por definir. Sin linter.
+
+Código en `src/` (un módulo por carpeta, con sus pruebas al lado); apoyo de pruebas (reloj falso, datos) en `tests/apoyo/` y pruebas de recorrido en `tests/recorrido/`. Las pruebas corren siempre en UTC: `vitest.config.ts` fija `TZ=UTC`.
+
+- `npm test`: suite completa. `npm test -- src/tareas-operativas`: solo un módulo.
+- `npm run test:watch`: pruebas en modo vigilancia.
+- `npm run typecheck`: revisión de tipos (`tsc --noEmit`).
+- `npm run mutation`: pruebas de mutación con Stryker (falla por debajo de 80 %). Un solo archivo: `npm run mutation -- --mutate src/tareas-operativas/tareas-operativas.ts`.
 
 ## Forma de trabajo
 
