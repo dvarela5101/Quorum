@@ -2,7 +2,7 @@
 
 Issue: sin issue
 Toca plata o permisos: sí (plata: valor aprobado, lo cobrado y cobros adicionales; permisos: solo el administrador o su asistente marca hitos y aprueba cobros, y cada conjunto es de un solo administrador, ADR 0001)
-Estado: plan listo
+Estado: plan aprobado
 
 ## Pedido
 
@@ -674,6 +674,14 @@ Lecturas del plan que Yeiner no dijo con esas palabras:
 ### Lo que se necesita
 
 Nada que instalar: Vitest, TypeScript y StrykerJS ya están. Comandos: `npm test -- src/obras`, `npm test -- tests/recorrido`, `npm run typecheck` y `npm run mutation -- --mutate src/obras/obras.ts` (y el archivo de cada parte); tras la unión, `npm run mutation -- --mutate "src/obras/*.ts"`. Sin servicios ni accesos externos. Un cambio fuera de `src/obras/` y `tests/`: el glob único `src/obras/*.ts` en `stryker.config.json`, que se hace en 002a.
+
+Preparar la máquina (no agrega paquetes: instala las dependencias que ya fija `package-lock.json`, con Node 24 de `.nvmrc`). Razón: el contenedor en la nube trae Node 22 y no tiene `node_modules`.
+- Instalación propuesta: `PATH=/opt/nvm/versions/node/v24.24.0/bin:$PATH npm ci`. Razón: instalar las dependencias ya fijadas para poder correr typecheck, pruebas y mutación.
+- Instalación aprobada (2026-12-10): `PATH=/opt/nvm/versions/node/v24.24.0/bin:$PATH npm ci`
+
+### Aprobación del plan
+
+2026-12-10: Yeiner delegó la revisión y aprobación del plan en el coordinador ("necesito que el coordinador revise y apruebe y hace push de todos los cambios, y si necesito dependencias, hazlo tu, todo eso que falte pa que funcione"). El coordinador aprobó el plan con los supuestos tal como están. Estado: plan aprobado.
 
 ### Preguntas para la persona
 
