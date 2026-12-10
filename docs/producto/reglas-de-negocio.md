@@ -47,15 +47,22 @@ Nacen de un mensaje de WhatsApp y terminan cuando quien reportó confirma el arr
 
 1. **Entrada.** Texto, fotos, video o nota de voz por WhatsApp.
 2. **Clasificación.** La IA propone conjunto, zona (torre, piso, área común), categoría (eléctrico, plomería, ascensor, bomba, planta, aseo, seguridad, otro) y urgencia (crítico, esta semana, puede esperar). Si no está segura, la tarea va a la bandeja Revisar.
-3. **Duplicados.** Si hay una tarea abierta de la misma categoría y zona, el reporte se suma a ella.
+3. **Duplicados.** Si hay una tarea abierta de la misma categoría y zona, el reporte se suma a ella. La zona se compara sin mayúsculas, tildes ni espacios de más, y la ñ cuenta como n ("Peña" = "Pena"). La categoría "otro" nunca se junta.
 4. **Críticos.** Las emergencias reales llegan por llamada y quedan fuera de Quorum. Si un reporte de WhatsApp parece crítico, Quorum le avisa de inmediato al administrador marcándolo como crítico.
-5. **Proveedor fijo.** Cada conjunto tiene una tabla categoría → proveedor fijo. Si hay proveedor y el costo esperado está bajo el tope, Quorum le envía descripción, ubicación y fotos y pide fecha de visita.
-6. **Tope.** **[Pendiente]** Cómo se define el tope de gasto sin aprobación del consejo. Varía por conjunto. Mientras no esté definido, todo gasto se trata como que necesita aprobación.
-7. **Seguimiento.** Si el proveedor no responde en 24 horas o no llega en la fecha, la tarea se pone en rojo y Quorum le recuerda.
-8. **Cierre.** El proveedor envía foto del trabajo. Quorum pregunta a quien reportó si quedó bien. Sin respuesta en 48 horas, se cierra sola.
+5. **Proveedor fijo.** Cada conjunto tiene una tabla categoría → proveedor fijo. Con un toque, el administrador asigna la tarea al proveedor fijo de su categoría, o escoge otro: el que escoge manda y el fijo no cambia. Quorum le envía al proveedor descripción, ubicación y fotos, y le pide fecha de visita. **[Pendiente]** Mientras no haya WhatsApp el mensaje sale sin fotos. Las fotos son primordiales para que el proveedor entienda el daño.
+6. **Obra.** Quorum no maneja montos en la v1: asignar no aprueba ningún gasto. Si el administrador decide que un daño necesita aprobación del consejo, toca "Necesita aprobación del consejo" antes de Hecha y la tarea se convierte en obra. Más adelante la IA podrá proponerlo. **[Pendiente]** Qué pasa con la tarea y con quienes reportaron al convertirla.
+7. **Seguimiento.** Los plazos se cuentan en horas corridas, también en fines de semana y festivos.
+   - Si el proveedor no da fecha en 24 horas, o no llega en la fecha (desde la medianoche en Cali que termina ese día), la tarea se pone en rojo y Quorum le recuerda una vez.
+   - Si 24 horas después de que sale ese recordatorio sigue igual, Quorum le avisa una vez al administrador ("Puede llamarlo o cambiar de proveedor") y no le insiste más al proveedor.
+   - Si el proveedor propone una fecha a más de 7 días, el administrador la aprueba o no. Una fecha que escribe el administrador queda en firme. No se aceptan fechas anteriores a hoy en Cali.
+8. **Cierre.** El proveedor envía foto del trabajo y el administrador marca Hecha, aunque no se hubiera registrado la fecha de visita. Quorum pregunta a quienes reportaron si quedó bien. Sin respuesta en 48 horas corridas, se cierra sola.
+   - Si alguien que reportó dice que no, la tarea vuelve a Asignada con el mismo proveedor, en rojo, y le llega un aviso al administrador con lo que escribió la persona. El caso es del administrador: no hay recordatorios al proveedor, y si en 3 días no registra una fecha nueva, Quorum le recuerda una vez.
+   - Si alguien que reportó dice que no sobre una tarea Cerrada, sigue Cerrada y el administrador recibe un solo aviso por persona.
 9. **Mantenimientos programados.** Ascensores, bomba, planta y similares generan tareas recurrentes según contrato.
+10. **Quien pregunta sin haber reportado.** Queda anotado en la tarea con cuántas veces preguntó y cuándo fue la última. Recibe una sola vez un mensaje automático, sin fecha ni proveedor. La tarea muestra "residente espera respuesta" hasta que el administrador toque "Ya le respondí". Nunca cambia el estado ni genera avisos. La advertencia por mensajes sin responder es la misma de Solicitudes.
+11. **Horario silencioso.** Los mensajes que Quorum manda solo por un plazo no salen entre las 9:00 p. m. y las 7:00 a. m. de Cali: esperan hasta las 7:00. Las respuestas a quien acaba de escribir y el aviso de crítico salen de una vez.
 
-Estados: Reportada → Asignada → Programada → Hecha → Cerrada. Si necesita aprobación, se convierte en obra.
+Estados: Reportada → Asignada → Programada → Hecha → Cerrada.
 
 ## Obras (trabajos que necesitan aprobación del consejo)
 
@@ -122,6 +129,10 @@ Toda pantalla sigue la skill `pantallas-para-mayores`.
 ## Alcance
 
 **v1:** daños, solicitudes de residentes, obras con hitos y fotos por etapa, calendario legal, actas de consejo, asistentes, contactos por Excel o por fotos, y antes y después de obras listo para usar. **Al final de la v1:** informe de transición para entregar un conjunto al nuevo administrador y, después, eliminarlo de la cuenta. Es la última funcionalidad que se construye.
+
+**[Pendiente] en v1:** fotos del reporte en el mensaje al proveedor. Son primordiales y dependen de conectar WhatsApp.
+
+**Fuera de la v1:** tope de gasto sin aprobación del consejo (quitado el 2026-12-10, idea para después).
 
 **v2 y siguientes:**
 - Presentación de asamblea completa (estadísticas, estados financieros, cartera y obras). Los datos contables se subirían desde el programa contable. Posible cobro aparte; la de reuniones simples podría ser gratis. Depende de revisar las presentaciones anteriores de la mamá de Maria.

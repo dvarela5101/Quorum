@@ -7,5 +7,10 @@ export const ESTADOS = ['Reportada', 'Asignada', 'Programada', 'Hecha', 'Cerrada
 export const VALE_DESDE = {
   asignar: ['Reportada', 'Asignada', 'Programada'],
   'registrar la fecha de': ['Asignada', 'Programada'],
-  'marcar Hecha': ['Programada'],
+  'marcar Hecha': ['Asignada', 'Programada'],
 } as const satisfies Record<string, readonly (typeof ESTADOS)[number][]>;
+
+/** Horas corridas (también en fines de semana y festivos), regla 7 y 8. */
+export const HORAS_SIN_RESPUESTA = 24;
+export const HORAS_AVISO_AL_ADMINISTRADOR = 24;
+export const HORAS_PARA_CERRAR = 48;

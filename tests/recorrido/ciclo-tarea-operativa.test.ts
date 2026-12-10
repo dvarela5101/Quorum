@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { NoEncontrado } from '../../src/tareas-operativas/errores.js';
-import { GLORIA, HERNAN, JAIRO, MARTA, PEDRO, fuga, nuevoModulo } from '../apoyo/datos-de-prueba.js';
+import { CAICEDO, GLORIA, HERNAN, JAIRO, MARTA, PEDRO, fuga, nuevoModulo } from '../apoyo/datos-de-prueba.js';
+import { cali, deGloria, escenaAsignada, grupoDe, revisarGloria } from '../apoyo/escenas-de-plazos.js';
 
 const DAÑO = 'Fuga en el baño comunal, Torre 2, Los Almendros';
 
@@ -66,5 +67,84 @@ describe('Recorrido 001a: ciclo de vida de una tarea operativa', () => {
     const respuesta = modulo.responderArreglo('almendros-gloria', delGloria.id, PEDRO.telefono, false);
     expect(respuesta.aviso).toBeUndefined();
     expect(modulo.tareasDe(GLORIA, 'almendros-gloria')[0]).toMatchObject({ estado: 'Hecha', motivosRojo: [] });
+  });
+});
+
+describe('Recorrido 001b: plazos del proveedor y cierre a 48 horas', () => {
+  it('el proveedor no contesta, Gloria cambia de proveedor, el arreglo se hace y a las 48 horas sin respuesta la tarea se cierra sola', () => {
+    const { reloj, modulo, id } = escenaAsignada(cali(7, '10:00'));
+    expect(deGloria(modulo, id).motivosRojo).toEqual([]);
+
+    reloj.mover(cali(8, '10:00'));
+    expect(deGloria(modulo, id)).toMatchObject({ estado: 'Asignada', motivosRojo: ['sin respuesta'] });
+    const recordatorio = revisarGloria(modulo).recordatorios;
+    expect(recordatorio).toHaveLength(1);
+    expect(recordatorio[0]).toMatchObject({ tipo: 'sin respuesta', tareaId: id, para: '+573157778899' });
+    expect(revisarGloria(modulo).recordatorios).toEqual([]);
+
+    reloj.mover(cali(9, '09:59'));
+    expect(revisarGloria(modulo).avisos).toEqual([]);
+    reloj.mover(cali(9, '10:00'));
+    const avisos = revisarGloria(modulo).avisos;
+    expect(avisos).toHaveLength(1);
+    expect(avisos[0]?.tareaId).toBe(id);
+    expect(avisos[0]?.texto).toContain('Puede llamarlo o cambiar de proveedor');
+
+    const reasignada = modulo.asignar(GLORIA, id, { ...CAICEDO });
+    expect(reasignada.mensaje.para).toBe('+573168887766');
+    expect(reasignada.mensaje.texto).toContain(DAÑO);
+    expect(reasignada.tarea.proveedor?.nombre).toBe('Plomería Caicedo');
+    expect(modulo.programar(GLORIA, id, '2026-12-11')).toMatchObject({ estado: 'Programada', motivosRojo: [] });
+
+    // El proveedor anterior no recibe nada más, ni el día después.
+    reloj.mover(cali(10, '10:00'));
+    const ese = revisarGloria(modulo);
+    expect(ese.recordatorios.filter((r) => r.para === '+573157778899')).toEqual([]);
+    expect(ese.avisos).toEqual([]);
+
+    const hecha = modulo.marcarHecha(GLORIA, id, 'foto-arreglo.jpg');
+    expect(hecha.tarea.estado).toBe('Hecha');
+    expect(hecha.preguntas.map((p) => p.para).sort()).toEqual(['+573001112233', '+573004445566']);
+
+    reloj.mover(cali(12, '09:59'));
+    expect(deGloria(modulo, id).estado).toBe('Hecha');
+    reloj.mover(cali(12, '10:00'));
+    expect(deGloria(modulo, id).estado).toBe('Cerrada');
+    const cierres = revisarGloria(modulo).cierres;
+    expect(cierres).toHaveLength(1);
+    expect(cierres[0]?.tareaId).toBe(id);
+    expect(revisarGloria(modulo).cierres).toEqual([]);
+  });
+
+  it('(debe bloquearse) lo vencido de otro administrador no se mezcla, una fecha a tiempo evita el aviso y un "no" frena el cierre y los recordatorios', () => {
+    const { reloj, modulo, id } = escenaAsignada(cali(7, '10:00'));
+    const ascensor = modulo.recibirReporte({
+      conjuntoId: 'pance', zona: 'Torre A', categoria: 'ascensor', descripcion: 'Ascensor parado', reportante: { ...MARTA },
+    }).tarea;
+    modulo.asignar(HERNAN, ascensor.id);
+
+    reloj.mover(cali(8, '10:00'));
+    const grupos = modulo.revisarPlazos();
+    expect(grupoDe(grupos, HERNAN)?.recordatorios.map((r) => r.tareaId)).toEqual([ascensor.id]);
+    expect(grupoDe(grupos, GLORIA)?.recordatorios.map((r) => r.tareaId)).toEqual([id]);
+    expect(modulo.tareasDe(GLORIA).map((t) => t.id)).not.toContain(ascensor.id);
+
+    // Gloria da la fecha antes de que venza el aviso de 24 horas: el aviso no sale.
+    reloj.mover(cali(8, '12:00'));
+    modulo.programar(GLORIA, id, '2026-12-10');
+    reloj.mover(cali(9, '10:00'));
+    expect(revisarGloria(modulo).avisos).toEqual([]);
+    expect(deGloria(modulo, id).motivosRojo).toEqual([]);
+
+    // Marta dice que no: el aviso sale en el acto, la tarea no se cierra y Rengifo no recibe recordatorios.
+    reloj.mover(cali(10, '08:00'));
+    modulo.marcarHecha(GLORIA, id, 'foto.jpg');
+    const respuesta = modulo.responderArreglo('almendros-gloria', id, MARTA.telefono, false);
+    expect(respuesta.aviso?.administradorId).toBe(GLORIA);
+    reloj.mover(cali(13, '08:00'));
+    expect(deGloria(modulo, id)).toMatchObject({ estado: 'Asignada', motivosRojo: ['no quedó bien'] });
+    const despues = revisarGloria(modulo);
+    expect(despues.cierres).toEqual([]);
+    expect(despues.recordatorios.filter((r) => r.para === '+573157778899')).toEqual([]);
   });
 });

@@ -8,7 +8,9 @@ Memoria compartida entre personas y agentes, sin importar la herramienta que use
 - 2026-12-10: ficha 001 partida en 001a y 001b. 001a cerrada: módulo en memoria `src/tareas-operativas` (reporte simulado, duplicados, estados, respuesta de quien reportó), 77 pruebas y 93,49 % de mutantes eliminados. Ver `docs/tareas/001-ciclo-de-vida-tarea-operativa.md`.
 - 2026-12-10 (David): cómo se llegó a cerrar la 001a. Plan con 3 ciclos de duda adversaria y 4 rondas de preguntas; ficha partida en 001a y 001b. 001a: 5 revisiones en sesión aparte (2 con bloqueantes) y 3 pruebas (2 con fallas). Se agregaron el hook de instalaciones, la regla rojo/verde, los agentes en Sonnet y Node 24. Commits `895591e` y `d4f7875`, rama `skills-por-fase` subida a GitHub. Lo que sirvió y lo que no quedó en la skill `ciclo-de-desarrollo` ("Lo que aprendimos en la 001") y en `pruebas-mutacion`.
 - 2026-12-10: desde ahora trabajan tres personas en paralelo. Reparto y reglas en `docs/equipo.md`: David sigue con la 001b, Yeiner con la 002 (seguimiento de obra) y Juan Manuel con la 003 (solicitudes de residentes).
-- Siguiente paso: 001b (plazos de 24 y 48 h, "también preguntó", reasignación tras un "no"). Antes, revisar con Maria los puntos que quedaron para ella en la ficha: mensaje de tranquilidad para quien pregunta, reglas 5 y 6 y glosario que aún hablan de tope, "Peña" = "Pena", y los menores de la revisión.
+- 2026-12-10 (David): quinta ronda de preguntas de negocio para la 001b, anotada en la ficha 001 ("Respuestas de la persona"). Salieron las fichas 100 (mensajes automáticos a residentes) y 101 (fecha que propone el proveedor), con solo el pedido.
+- 2026-12-10 (David): plan de la 001b con dos ciclos de duda adversaria y sexta ronda de preguntas. Se partió en 001b (plazos del proveedor y cierre a 48 h, 34 escenarios), 001c (horario silencioso y preguntas de la mañana, 12) y 001d (residentes, 11). 001b cerrada en la rama `001b-plazos` (sin commit): plazos del proveedor, aviso al administrador y cierre a 48 h; 126 pruebas y 94,31 % de mutantes eliminados. Tres revisiones en sesión aparte, con bloqueantes solo de evidencia de rojo y verde.
+- Siguiente paso: actualizar las reglas 8 y 11 con la sexta ronda (pendiente de que David vea el cambio); después 001c, 001d, 100 y 101.
 
 ## Decisiones
 
@@ -22,13 +24,25 @@ Memoria compartida entre personas y agentes, sin importar la herramienta que use
 - 2026-12-09: ciclo de desarrollo obligatorio por funcionalidad: plan → implementación → revisión → prueba, un agente por fase (`.claude/agents/`), traspaso por fichas en `docs/tareas/`. TDD, extremo a extremo y mutación (mínimo 80 % pendiente de ajustar). Revisión con contexto limpio porque no hay otro proveedor de modelos.
 - 2026-12-09 (Maria): al dejar un conjunto el administrador no se lleva nada. Quorum prepara la transición y luego él puede eliminar el conjunto de su cuenta. Corrige el ADR 0001, que decía que se llevaba su historial de gestión. El informe de transición pasa de v2 a v1, como última funcionalidad. Al eliminar el conjunto, sus datos se borran; entregarlos es tarea del administrador.
 - 2026-12-10: monolito en TypeScript con Vitest, StrykerJS y Playwright: `docs/adr/0002-monolito-en-typescript.md`. Skills cargadas por fase en cada agente.
+- 2026-12-10 (David, quinta ronda de la 001): se cambiaron las reglas 3, 5, 6, 7 y 8 de Tareas operativas, se agregaron la 10 (quien pregunta sin haber reportado) y la 11 (horario silencioso), y se ajustó el Alcance. Motivo: Quorum no lleva finanzas (Maria, cuarta ronda), así que el tope sale de la v1, y había que fijar plazos, avisos y mensajes antes de planear la 001b. El glosario pierde "Tope" y gana "También preguntó". Detalle en la ficha 001, "Quinta ronda".
 - Ideas nuevas de Maria (2026-12-09): importar base de datos de contactos para identificar remitentes; presentaciones para reuniones (gratis) y asambleas (cobro aparte) con estadísticas, estados financieros, obras y cartera; guardar fotos de obras por etapa para mostrar antes y después. Maria conseguirá las presentaciones de asambleas anteriores de su mamá.
 
 ## Preguntas abiertas
 
-Las decisiones pendientes están marcadas [Pendiente] en `docs/producto/reglas-de-negocio.md`: tope de gasto, plazo de PQRS, precio, obligaciones del perfil y borrado de audios. Además:
+Las decisiones pendientes están marcadas [Pendiente] en `docs/producto/reglas-de-negocio.md`: fotos al proveedor, conversión de un daño en obra, plazo de PQRS, precio, obligaciones del perfil y borrado de audios. Además:
 - ¿Cuánto cuesta WhatsApp Business en Colombia con el volumen real de un conjunto?
 - Revisar las presentaciones de asamblea de la mamá de Maria para diseñar la v2.
+
+Pendientes sin ficha (David, 2026-12-10, quinta ronda de la 001):
+- **Fotos en el mensaje al proveedor.** Primordial: sin fotos el proveedor no entiende el daño. Necesita WhatsApp y almacenamiento.
+- **Conectar la API de WhatsApp.** Lleva un ADR acordado entre David, Yeiner y Juan Manuel, y una ficha del rango de David. Antes de construir, verificar con la documentación oficial de Meta la descarga de fotos recibidas y las plantillas para el primer mensaje al proveedor.
+- **Convertir un daño en obra.** El administrador toca "Necesita aprobación del consejo" antes de Hecha; más adelante la IA podrá proponerlo. Por decidir: si la tarea queda Cerrada o en un estado nuevo, si los reportes nuevos se suman a la obra y si se pregunta "¿Quedó bien?" al terminar la obra. Coordinar con Yeiner (002): su `registrarObra` exige valor aprobado y fecha de entrega, que un daño no tiene antes de que el consejo decida, así que la tarea tendría que quedar esperando al consejo hasta que se registre la obra.
+- **Mostrar la fecha de visita en palabras** ("lunes 15 de marzo de 2027") y decir "esa fecha no existe" cuando no exista. Va en la ficha de pantallas.
+- **Juntar dos tareas a mano**, por ejemplo dos de "otro" que resultan ser el mismo daño.
+- **Avisarle a Juan Manuel (003):** la regla general de "mensaje sin responder" debe cubrir también a quien pregunta por una tarea operativa sin haberla reportado. La 001b guarda desde cuándo espera cada persona.
+- **Tope de gasto:** quitado de la v1; idea para después.
+- **Avisarle a Yeiner (002):** la 001b rechaza los teléfonos que empiezan por +0, y su copia de `normalizarTelefono` en `src/obras/validar.ts` debe hacer lo mismo. Los dos tocamos una línea de `mutate` en `stryker.config.json`. Unificar teléfono y fechas de Cali en un módulo compartido sería una ficha aparte.
+- **Engram (commit de Juan Manuel en `main`):** los agentes del ciclo ahora piden herramientas `mcp__engram__*`, pero Engram está instalado solo en su Windows. En las otras máquinas no existe y lo que guarde cada uno no se comparte. Hay que decidirlo entre los tres. La 001b se trabaja en la rama `001b-plazos`, creada desde `skills-por-fase`, con los agentes sin Engram.
 
 ## Aprendizajes
 
@@ -39,4 +53,6 @@ Las decisiones pendientes están marcadas [Pendiente] en `docs/producto/reglas-d
 - Cada prueba se ve fallar antes de escribir el código (tabla rojo/verde en la ficha).
 - La revisión en sesión aparte necesita `--` antes del prompt: `claude -p --agent revisor --allowedTools "..." -- "prompt"`.
 - TypeScript 7 no trae la API que usa Stryker; quedó fijo en 6.0.3.
+- Pedir al implementador que trabaje en bloques no basta: en la 001b escribió la lógica completa de una vez y luego rompió a mano cada prueba que pasó de entrada. La revisión aparte lo aceptó por estar declarado, pero marcó como bloqueantes las filas cuya mutación no rompía lo que la prueba dice probar. La mutación anotada tiene que tocar justo esa regla.
+- La revisión en sesión aparte (`claude -p --agent revisor`) no puede copiar el proyecto a una carpeta temporal para reproducir mutaciones (el hook y los permisos se lo impiden): verifica leyendo. La evidencia real de rojo la dan el implementador y el probador.
 - Un "código redundante" para subir la mutación puede no serlo: el `.trim()` de `zona.ts` hacía falta. Antes de quitar código por un mutante, buscar la entrada que lo distinga.
