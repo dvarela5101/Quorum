@@ -34,10 +34,16 @@ function Danos() {
           </div>
           <ol className="q-pasos" aria-label="Pasos">
             {PASOS.map((p, i) => (
-              <li key={p} className={i < 2 ? "hecho" : ""}>{p}</li>
+              <li key={p} className={i < 2 ? "hecho" : ""}>
+                {p}
+              </li>
             ))}
           </ol>
-          <button type="button" className="q-boton principal" onClick={() => mostrar("Pasado a obra")}>
+          <button
+            type="button"
+            className="q-boton principal"
+            onClick={() => mostrar("Pasado a obra")}
+          >
             <Hammer size={22} aria-hidden="true" /> Pasar a obra
           </button>
         </li>

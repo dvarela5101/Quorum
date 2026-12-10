@@ -16,7 +16,8 @@ export const Route = createFileRoute("/solicitudes")({
   component: Solicitudes,
 });
 
-const BORRADOR = "Buenos días. Con gusto, el permiso para la mudanza del sábado queda aprobado. Por favor avise en portería al llegar.";
+const BORRADOR =
+  "Buenos días. Con gusto, el permiso para la mudanza del sábado queda aprobado. Por favor avise en portería al llegar.";
 
 function Solicitudes() {
   return (
@@ -28,15 +29,28 @@ function Solicitudes() {
             <h3>Permiso para mudanza el sábado</h3>
             <Etiqueta estado="semana" />
           </div>
-          <p className="q-seguimiento" style={{ margin: ".25rem 0 0" }}>N.º 2026-118</p>
-          <p className="q-nota" style={{ margin: "1rem 0 0" }}>Mensaje original</p>
-          <blockquote className="q-cita">Hola, quiero pedir permiso para hacer la mudanza este sábado en la mañana.</blockquote>
-          <label htmlFor="borrador" className="q-nota">Borrador de respuesta</label>
+          <p className="q-seguimiento" style={{ margin: ".25rem 0 0" }}>
+            N.º 2026-118
+          </p>
+          <p className="q-nota" style={{ margin: "1rem 0 0" }}>
+            Mensaje original
+          </p>
+          <blockquote className="q-cita">
+            Hola, quiero pedir permiso para hacer la mudanza este sábado en la mañana.
+          </blockquote>
+          <label htmlFor="borrador" className="q-nota">
+            Borrador de respuesta
+          </label>
           <div className="q-campo" style={{ margin: ".5rem 0 1rem" }}>
             <textarea id="borrador" defaultValue={BORRADOR} />
             <BotonMicrofono etiqueta="Dictar respuesta" />
           </div>
-          <a className="q-boton principal" href={`https://wa.me/?text=${encodeURIComponent(BORRADOR)}`} target="_blank" rel="noreferrer">
+          <a
+            className="q-boton principal"
+            href={`https://wa.me/?text=${encodeURIComponent(BORRADOR)}`}
+            target="_blank"
+            rel="noreferrer"
+          >
             <MessageCircle size={22} aria-hidden="true" /> Enviar por WhatsApp
           </a>
         </li>

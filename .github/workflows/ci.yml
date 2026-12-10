@@ -1,0 +1,41 @@
+# Integración continua de Quorum.
+# Dos trabajos separados porque el back y el front usan cadenas de herramientas
+# distintas: el monolito corre con npm y Node 24; el front de web/ con bun
+# (ver docs/adr/0003 y docs/tareas/004). No se fusionan las dos suites de Vitest
+# porque tienen entornos incompatibles (Node + UTC contra jsdom + React).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Monolito (npm, Node 24)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run mutation
+
+  frontend:
+    name: Front web/ (bun)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bunx tsc --noEmit
+      - run: bun run test
+      - run: bun run build

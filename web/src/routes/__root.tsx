@@ -86,8 +86,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Quorum" },
       { name: "description", content: "Panel sencillo para administrar conjuntos residenciales" },
-            { property: "og:title", content: "Quorum" },
-      { property: "og:description", content: "Panel sencillo para administrar conjuntos residenciales" },
+      { property: "og:title", content: "Quorum" },
+      {
+        property: "og:description",
+        content: "Panel sencillo para administrar conjuntos residenciales",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

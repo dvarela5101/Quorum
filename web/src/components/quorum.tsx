@@ -1,5 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import { AlertTriangle, Clock, Check, Users, Home, Hammer, Wrench, Inbox, Mic, SunMoon } from "lucide-react";
+import {
+  AlertTriangle,
+  Clock,
+  Check,
+  Users,
+  Home,
+  Hammer,
+  Wrench,
+  Inbox,
+  Mic,
+  SunMoon,
+} from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 export type Estado = "vencida" | "semana" | "aldia";
