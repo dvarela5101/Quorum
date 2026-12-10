@@ -6,6 +6,7 @@ Memoria compartida entre personas y agentes, sin importar la herramienta que use
 
 - 2026-12-09: repositorio creado, skills de mattpocock instaladas. Alcance v1 cerrado con Maria en 4 rondas de preguntas. Sin stack ni código.
 - 2026-12-10: ficha 001 partida en 001a y 001b. 001a cerrada: módulo en memoria `src/tareas-operativas` (reporte simulado, duplicados, estados, respuesta de quien reportó), 77 pruebas y 93,49 % de mutantes eliminados. Ver `docs/tareas/001-ciclo-de-vida-tarea-operativa.md`.
+- 2026-12-10: Engram 3.7.2 incorporado como memoria compartida de agentes. Binario en `C:\Users\PC\bin\engram.exe`, MCP global configurado, steering global activo. Los cuatro agentes del ciclo actualizados con herramientas `mem_*` e instrucciones de uso. Ver convención en `docs/memoria/engram.md`.
 - Siguiente paso: 001b (plazos de 24 y 48 h, "también preguntó", reasignación tras un "no"). Antes, revisar con Maria los puntos que quedaron para ella en la ficha: mensaje de tranquilidad para quien pregunta, reglas 5 y 6 y glosario que aún hablan de tope, "Peña" = "Pena", y los menores de la revisión.
 
 ## Decisiones
