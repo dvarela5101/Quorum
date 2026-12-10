@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Quorum: paleta, letra y componentes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B1626}
+a{color:#7FB2FF}a:hover{color:#A9CBFF}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1240px; box-sizing: border-box; padding: 56px 64px; background: #0B1626; color: #DCE5F0; font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif; font-size: 18px; line-height: 1.55; display: flex; flex-direction: column; gap: 40px">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 14px">
+<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="2" width="40" height="40" rx="12" fill="#13233A" stroke="#3FD0C0" stroke-width="2"></rect><path d="M12 30V18l10-6 10 6v12" fill="none" stroke="#DCE5F0" stroke-width="2.4" stroke-linejoin="round"></path><path d="M17 24l4 4 7-8" fill="none" stroke="#3FD0C0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-size: 30px; font-weight: 700">Quorum</span>
+</div>
+<h1 style="margin: 0; font-size: 44px; line-height: 1.1; font-weight: 700; max-width: 820px">Azul noche para jornadas largas: calma para los ojos, alarmas que sí se ven</h1>
+</div>
+<p style="margin: 0; max-width: 430px; color: #A8B7CB">Fondo azul profundo en vez de negro, texto gris azulado en vez de blanco puro, y solo tres colores que gritan: rojo, amarillo y verde.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<div style="background: #13233A; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 20px">Fondos y texto</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="background: #0B1626; border: 1px solid #2C4566; border-radius: 10px; padding: 12px; height: 84px; box-sizing: border-box"><b>Fondo</b><br><span style="color: #A8B7CB; font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 16px">#0B1626</span></div>
+<div style="background: #1B2F4B; border-radius: 10px; padding: 12px; height: 84px; box-sizing: border-box"><b>Superficie 2</b><br><span style="color: #A8B7CB; font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 16px">#1B2F4B</span></div>
+<div style="background: #DCE5F0; color: #0B1626; border-radius: 10px; padding: 12px; height: 84px; box-sizing: border-box"><b>Texto</b><br><span style="font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 16px">#DCE5F0 · 12,4:1</span></div>
+<div style="background: #A8B7CB; color: #0B1626; border-radius: 10px; padding: 12px; height: 84px; box-sizing: border-box"><b>Texto 2</b><br><span style="font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 16px">#A8B7CB · 7,8:1</span></div>
+</div>
+<p style="margin: 0; color: #A8B7CB; font-size: 16px">Tarjetas en #13233A. Contraste medido sobre la tarjeta.</p>
+</div>
+
+<div style="background: #13233A; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 20px">Acción y marca</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="background: #2F64BE; color: #FFFFFF; border-radius: 10px; padding: 12px; height: 84px; box-sizing: border-box"><b>Botón</b><br><span style="font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 16px">#2F64BE · 5,7:1</span></div>
+<div style="background: #7FB2FF; color: #0B1626; border-radius: 10px; padding: 12px; height: 84px; box-sizing: border-box"><b>Enlace</b><br><span style="font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 16px">#7FB2FF · 7,3:1</span></div>
+<div style="background: #3FD0C0; color: #0B1626; border-radius: 10px; padding: 12px; height: 84px; box-sizing: border-box"><b>Turquesa marca</b><br><span style="font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 16px">#3FD0C0</span></div>
+<div style="background: #13233A; border: 2px solid #647FA3; border-radius: 10px; padding: 12px; height: 84px; box-sizing: border-box"><b>Borde de campo</b><br><span style="color: #A8B7CB; font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 16px">#647FA3 · 3,8:1</span></div>
+</div>
+<p style="margin: 0; color: #A8B7CB; font-size: 16px">La turquesa solo decora: nunca indica un estado.</p>
+</div>
+
+<div style="background: #13233A; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 20px">Tres colores fijos, siempre con palabra e ícono</h2>
+<div style="display: flex; align-items: center; gap: 12px; background: #3B1D25; color: #FF8A80; border-radius: 10px; padding: 12px 14px; min-height: 56px; box-sizing: border-box">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l10 18H2z"></path><path d="M12 10v5M12 18h.01"></path></svg>
+<b>Vencido o urgente</b><span style="margin-left: auto; font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 16px">#FF8A80 · 6,6:1</span></div>
+<div style="display: flex; align-items: center; gap: 12px; background: #3A3014; color: #F6C744; border-radius: 10px; padding: 12px 14px; min-height: 56px; box-sizing: border-box">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+<b>Esta semana</b><span style="margin-left: auto; font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 16px">#F6C744 · 8,2:1</span></div>
+<div style="display: flex; align-items: center; gap: 12px; background: #143326; color: #5DD39E; border-radius: 10px; padding: 12px 14px; min-height: 56px; box-sizing: border-box">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>
+<b>Al día</b><span style="margin-left: auto; font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 16px">#5DD39E · 7,4:1</span></div>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+<div style="background: #13233A; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px">Letra: Atkinson Hyperlegible Next</h2>
+<p style="margin: 0; color: #A8B7CB; font-size: 16px">Hecha para personas con baja visión: la I, la l y el 1 no se confunden. Cifras en su versión Mono para que las columnas de plata se alineen.</p>
+<div style="display: flex; align-items: baseline; gap: 16px; border-top: 1px solid #2C4566; padding-top: 12px"><span style="width: 120px; color: #A8B7CB; font-size: 16px; flex: none">44 px cifra</span><span style="font-size: 44px; font-weight: 700; line-height: 1">7</span><span style="color: #A8B7CB; font-size: 16px">cosas por atender</span></div>
+<div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 120px; color: #A8B7CB; font-size: 16px; flex: none">30 px título</span><span style="font-size: 30px; font-weight: 700; line-height: 1.2">Conjunto Los Almendros</span></div>
+<div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 120px; color: #A8B7CB; font-size: 16px; flex: none">20 px tarjeta</span><span style="font-size: 20px; font-weight: 700">Bombillo dañado en Torre 3</span></div>
+<div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 120px; color: #A8B7CB; font-size: 16px; flex: none">18 px texto</span><span style="font-size: 18px">El electricista viene el jueves a las 9 de la mañana.</span></div>
+<div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 120px; color: #A8B7CB; font-size: 16px; flex: none">16 px nota</span><span style="font-size: 16px; color: #A8B7CB">Reportado por Doña Carmen, apto 302 · hace 2 horas</span></div>
+</div>
+
+<div style="background: #13233A; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 20px">Botones y campos</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button type="button" style="height: 56px; padding: 0 24px; border: 0; border-radius: 10px; background: #2F64BE; color: #FFFFFF; font: inherit; font-size: 18px; font-weight: 700">Aprobar</button>
+<button type="button" style="height: 56px; padding: 0 22px; border: 2px solid #7FB2FF; border-radius: 10px; background: transparent; color: #7FB2FF; font: inherit; font-size: 18px; font-weight: 700">Llamar al proveedor</button>
+<button type="button" style="height: 56px; padding: 0 20px; border: 0; border-radius: 10px; background: #1B2F4B; color: #DCE5F0; font: inherit; font-size: 18px">Deshacer (10 s)</button>
+</div>
+<label for="buscar" style="font-weight: 700">Buscar en todos los conjuntos</label>
+<div style="display: flex; gap: 10px">
+<input id="buscar" type="text" value="bomba" style="flex: 1; height: 52px; box-sizing: border-box; padding: 0 16px; border: 2px solid #647FA3; border-radius: 10px; background: #0B1626; color: #DCE5F0; font: inherit; font-size: 18px; outline: 3px solid #FFFFFF; outline-offset: 2px">
+<button type="button" aria-label="Dictar con la voz" style="width: 52px; height: 52px; border: 0; border-radius: 10px; background: #1B2F4B; color: #DCE5F0; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0014 0M12 18v3"></path></svg></button>
+</div>
+<p style="margin: 0; color: #A8B7CB; font-size: 16px">Foco: anillo blanco de 3 px. Botones de 56 px de alto (mínimo 48). Micrófono junto a todo campo de texto.</p>
+</div>
+</div>
+
+<div style="display: flex; gap: 24px; align-items: stretch; flex-wrap: wrap">
+<div style="flex: 1 1 520px; background: #F3F6FA; color: #14233A; border-radius: 14px; padding: 20px 24px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap">
+<b style="font-size: 20px">Tema claro opcional</b>
+<span style="background: #FCE8E6; color: #B3261E; border-radius: 8px; padding: 6px 12px; font-weight: 700">Vencido</span>
+<span style="background: #FFF4D1; color: #7A5600; border-radius: 8px; padding: 6px 12px; font-weight: 700">Esta semana</span>
+<span style="background: #E2F5EA; color: #1C6B44; border-radius: 8px; padding: 6px 12px; font-weight: 700">Al día</span>
+<span style="color: #48596F; font-size: 16px">Para quien vea mejor con fondo claro o trabaje con mucho sol.</span>
+</div>
+<div style="flex: 1 1 420px; border: 1px solid #2C4566; border-radius: 14px; padding: 20px 24px; color: #A8B7CB; font-size: 16px">Todos los valores viven en <b style="color: #DCE5F0">tokens.css</b>: ninguna pantalla usa un color suelto. 21 pares de texto y fondo medidos en los dos temas, todos pasan AA.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

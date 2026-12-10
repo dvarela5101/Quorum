@@ -19,6 +19,10 @@ Términos del dominio de Quorum. Úsalos tal cual en código, issues, pruebas e 
 - **Asistente**: persona que el administrador agrega a su cuenta. Tiene sus mismos permisos y el administrador puede quitárselos.
 - **Solicitud**: cualquier mensaje de un residente que pide algo: reparación, petición, queja o reclamo, convivencia o sugerencia. Tiene plazo de respuesta.
 - **Residente prioritario**: residente que reclama con frecuencia, marcado en privado por el administrador para atenderlo más rápido. Nunca se le muestra al residente ni al consejo.
+- **Acuse**: mensaje que Quorum le envía al residente apenas se registra su solicitud, con el número de seguimiento y la fecha en que se le responderá. Nunca dice si el residente es prioritario.
+- **Número de seguimiento**: número de una solicitud, consecutivo por conjunto y por año de Cali (`2026-001`). Es el que ve el residente.
+- **Día hábil**: lunes a viernes que no es festivo de Colombia. Los plazos de las solicitudes se cuentan en días hábiles, sin contar el día de recibo.
+- **Plazo prioritario**: plazo de respuesta más corto (2 días hábiles por defecto, configurable por conjunto) para las solicitudes de un residente prioritario.
 - **Crítico**: reporte de WhatsApp que la IA considera urgente y se le avisa de inmediato al administrador. Las emergencias reales llegan por llamada y no pasan por Quorum. Evitar: "emergencia".
 - **Obra**: trabajo que necesita aprobación del consejo. Tiene cotizaciones, proveedor elegido, valor aprobado, fecha de entrega y, opcionalmente, hitos.
 - **Hito**: etapa con nombre libre dentro de una obra (por ejemplo, "remover fachada actual"). Solo el administrador o su asistente lo marca como listo.

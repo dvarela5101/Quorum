@@ -25,6 +25,7 @@ Primera tarea con código: `docs/tareas/001-ciclo-de-vida-tarea-operativa.md`. T
 - `docs/agents/`: configuración de las skills de mattpocock (issues, etiquetas, documentos de dominio).
 - `docs/equipo.md`: reparto de tareas entre David, Yeiner y Juan Manuel, y reglas para no pisarse.
 - `docs/tareas/`: una ficha por tarea, donde los agentes del ciclo se pasan el trabajo.
+- `docs/diseno/`: propuesta de interfaz (tokens, contraste, prototipos). Aún sin aprobar.
 - `.claude/skills/`: skills del proyecto. Las propias de Quorum están en español.
 - `.claude/agents/`: un agente por fase del ciclo de desarrollo.
 

@@ -1,0 +1,92 @@
+/*
+  Quorum · tokens de diseño (propuesta, 2026-12-10)
+  Única fuente de colores, letra y espacios. Ninguna pantalla usa un color suelto.
+  Tema oscuro por defecto (azul noche, para jornadas largas) y tema claro opcional:
+  <html data-tema="claro">. Cada par texto/fondo está verificado con contraste AA
+  (ver contraste.md).
+*/
+
+:root {
+  /* ---------- Fondos (azul noche, nunca negro puro) ---------- */
+  --q-fondo: #0B1626;            /* fondo de la página */
+  --q-superficie: #13233A;       /* tarjetas */
+  --q-superficie-2: #1B2F4B;     /* tarjeta elevada, menú activo, filas al pasar */
+  --q-borde: #2C4566;            /* separadores decorativos */
+  --q-borde-control: #647FA3;    /* borde de campos y casillas (3:1 mínimo) */
+
+  /* ---------- Texto (gris azulado, no blanco puro: menos destello) ---------- */
+  --q-texto: #DCE5F0;
+  --q-texto-2: #A8B7CB;
+
+  /* ---------- Acción ---------- */
+  --q-primario: #2F64BE;         /* fondo de botón principal */
+  --q-primario-hover: #2A5DB5;
+  --q-sobre-primario: #FFFFFF;   /* texto del botón principal (5,7:1) */
+  --q-enlace: #7FB2FF;           /* enlaces y botones secundarios */
+  --q-acento: #3FD0C0;           /* turquesa de marca, decorativo y texto grande */
+  --q-foco: #FFFFFF;             /* anillo de foco de 3 px */
+
+  /* ---------- Estados (regla: siempre con palabra e ícono) ---------- */
+  --q-rojo: #FF8A80;             /* vencido o urgente */
+  --q-rojo-fondo: #3B1D25;
+  --q-amarillo: #F6C744;         /* vence esta semana / hito atrasado */
+  --q-amarillo-fondo: #3A3014;
+  --q-verde: #5DD39E;            /* al día */
+  --q-verde-fondo: #143326;
+
+  /* ---------- Letra ---------- */
+  --q-fuente: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --q-fuente-cifras: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --q-letra-sm: 1rem;            /* 16 px: solo fechas y notas al pie */
+  --q-letra-base: 1.125rem;      /* 18 px: mínimo de la regla 3 */
+  --q-letra-md: 1.25rem;         /* 20 px: títulos de tarjeta */
+  --q-letra-lg: 1.5rem;          /* 24 px: título de sección */
+  --q-letra-xl: 1.875rem;        /* 30 px: título de pantalla */
+  --q-letra-cifra: 2.75rem;      /* 44 px: número grande de pendientes */
+  --q-interlineado: 1.55;
+  --q-peso-normal: 400;
+  --q-peso-fuerte: 700;
+
+  /* ---------- Espacios, radios, tamaños ---------- */
+  --q-esp-1: 4px;
+  --q-esp-2: 8px;
+  --q-esp-3: 12px;
+  --q-esp-4: 16px;
+  --q-esp-5: 24px;
+  --q-esp-6: 32px;
+  --q-esp-7: 48px;
+  --q-radio: 14px;
+  --q-radio-sm: 10px;
+  --q-alto-toque: 48px;          /* alto mínimo de botón (regla 3) */
+  --q-alto-toque-grande: 56px;   /* acciones principales */
+  --q-sombra: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 6px 20px rgba(0, 0, 0, 0.28);
+  --q-ancho-texto: 68ch;
+  --q-transicion: 160ms ease-out;
+}
+
+[data-tema="claro"] {
+  --q-fondo: #F3F6FA;
+  --q-superficie: #FFFFFF;
+  --q-superficie-2: #E8EEF6;
+  --q-borde: #D5DEEA;
+  --q-borde-control: #6B7C93;
+  --q-texto: #14233A;
+  --q-texto-2: #48596F;
+  --q-primario: #2F64BE;
+  --q-primario-hover: #2A5DB5;
+  --q-sobre-primario: #FFFFFF;
+  --q-enlace: #2557AA;
+  --q-acento: #0E7C72;
+  --q-foco: #14233A;
+  --q-rojo: #B3261E;
+  --q-rojo-fondo: #FCE8E6;
+  --q-amarillo: #7A5600;
+  --q-amarillo-fondo: #FFF4D1;
+  --q-verde: #1C6B44;
+  --q-verde-fondo: #E2F5EA;
+  --q-sombra: 0 1px 2px rgba(20, 35, 58, 0.08), 0 4px 14px rgba(20, 35, 58, 0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --q-transicion: 0ms; }
+}
