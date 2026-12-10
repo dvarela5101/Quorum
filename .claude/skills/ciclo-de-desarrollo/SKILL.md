@@ -48,10 +48,10 @@ Cada agente llena solo su sección y actualiza `Estado`.
 3. **Revisión.** Llama al `revisor` con la ruta de la ficha. No le pases nada más: ni tu resumen, ni la conversación, ni lo que dijo el implementador.
    - Si la ficha dice `Toca plata o permisos: sí`, no uses el subagente: lanza una sesión aparte de Claude Code, que no comparte nada con esta, y pega su respuesta tal cual en `## Revisión`:
      ```bash
-     claude -p --agent revisor --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git status:*),Bash(git log:*)" -- \
+     claude -p --agent revisor --model sonnet --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git status:*),Bash(git log:*),Bash(npm test:*),Bash(npm run typecheck:*)" -- \
        "Revisa docs/tareas/NNN-nombre.md. No edites archivos: responde solo con el texto de la sección Revisión."
      ```
-     Cuando el stack tenga comando de pruebas, agrégalo a `--allowedTools`.
+     El `--` antes del prompt es obligatorio: sin él, el prompt se toma como otro valor de `--allowedTools` y la sesión falla. A partir de la segunda vuelta, dile en el prompt qué subsección revisar ("solo la corrección tras la cuarta revisión, más cualquier regresión"). La revisión tarda varios minutos; córrela con un tiempo límite largo o en segundo plano y guarda la salida en un archivo antes de pegarla.
    - Si hay hallazgos bloqueantes, vuelve al paso 2 con la ficha. El implementador corrige y el revisor revisa de nuevo.
 4. **Prueba.** Llama al `probador` con la ruta de la ficha.
    - Si algo falla o la mutación no llega al mínimo, vuelve al paso 2 y repite revisión y prueba.
@@ -63,6 +63,7 @@ Si una tarea da tres vueltas entre implementación y revisión, o entre implemen
 
 - Una funcionalidad no está terminada hasta que pasa la fase 4. No hay atajos para cambios "pequeños": un arreglo de una línea también tiene plan (corto), revisión y prueba.
 - Ningún agente aprueba su propio trabajo.
+- Todo subagente corre en Sonnet: los cuatro del ciclo ya tienen `model: sonnet`, y cuando lances uno sin archivo propio (por ejemplo, el revisor adversario de `doubt-driven-development`) pásale `model: "sonnet"`. La sesión principal corre en Opus y solo coordina y supervisa. No subas a un modelo más caro sin que la persona lo pida.
 - Nada de commit ni push sin que la persona lo pida.
 - Nada se instala sin aprobación. Si un agente descubre que le falta algo que no está en `Lo que se necesita`, se detiene y lo escribe en la ficha. Tú se lo preguntas a la persona y, si lo aprueba, lo instalas y vuelves a llamar al agente.
 
@@ -92,3 +93,24 @@ Llévale a la persona la razón del agente, tu evaluación y tu recomendación. 
 ```
 
 Nunca escribas una línea "Instalación aprobada" sin una respuesta de la persona en la conversación; el hook confía en ella. Luego corre el comando tal cual.
+
+## Lo que aprendimos en la 001
+
+La 001 (ciclo de vida de una tarea operativa) fue la primera ficha con código, el 2026-12-09 y 10. La 001a se cerró con 77 pruebas y 93,49 % de mutantes eliminados, después de cinco revisiones y tres pruebas.
+
+Lo que sirvió:
+- **La duda adversaria del plan.** Tres ciclos de `doubt-driven-development` encontraron 16, 15 y 12 cambios obligatorios antes de escribir código. Las preguntas que dejaron se le hicieron a la persona en rondas cortas, y sus respuestas mandan sobre la duda.
+- **Partir la ficha** (001a con 36 escenarios y 001b con 22) cuando el plan pasa de unos 30 escenarios. Cada parte recorre el ciclo completo.
+- **La revisión en sesión aparte.** Encontró lo que el implementador no vio: falta de evidencia rojo/verde en la segunda vuelta y, en la cuarta, un `.trim()` que el implementador quitó creyendo que sobraba y que partía duplicados.
+- **El probador con la mutación oficial.** La primera prueba mostró que Stryker no corría y que faltaban pruebas; la segunda, que un archivo estaba bajo 80 % aunque el total pasara.
+- **Pegar todo en la ficha tal cual** (revisiones, respuestas de la persona, decisiones de la sesión principal). Cuando se acabó el límite de uso a mitad de una corrección, la ficha bastó para retomar.
+- **Darle al implementador decisiones cerradas.** Cuando la sesión principal ya decidió el cómo (por ejemplo, "usa `setupFiles`, demuéstralo con una sonda y quítala"), el agente termina en una vuelta.
+
+Lo que no funcionó y cómo se corrigió:
+- **Instalaciones sin control.** Antes del hook, el implementador corrió `npx` y `npm install` y la persona aprobó los avisos sin mirarlos. En modo automático las reglas `ask` no siempre preguntan. Por eso existe el hook y la regla de `Lo que se necesita`.
+- **Agentes en el modelo grande.** Los subagentes corren en Sonnet (`model: sonnet` en cada agente); la sesión principal coordina y supervisa.
+- **Pruebas que nunca se vieron fallar.** La primera implementación no tenía evidencia de rojo. Ahora la tabla Escenario | Rojo | Verde es obligatoria y su falta es bloqueante (`pruebas-utiles`).
+- **"Pruebas que cubren" deducidas.** Cuando una prueba pasa a la primera, no basta con nombrar la que supuestamente la cubre: hay que romper el código a mano y ver fallar alguna.
+- **Requisitos de la máquina.** La máquina tenía Node 18; hubo que instalar Node 24 con nvm y reiniciar. Comprueba `node --version` contra `.nvmrc` antes de llamar al implementador.
+- **Revisar con el prompt ambiguo.** Sin el `--`, la primera revisión aparte falló. Sin acotar qué revisar, las vueltas repetidas releen toda la ficha.
+- **Detener un agente a mitad de trabajo.** Si hay que pararlo (límite de uso, error), antes de relanzarlo revisa con `git diff` qué alcanzó a cambiar y busca sondas o cambios temporales.
