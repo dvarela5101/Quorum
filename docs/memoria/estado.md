@@ -10,7 +10,7 @@ Memoria compartida entre personas y agentes, sin importar la herramienta que use
 - 2026-12-10: desde ahora trabajan tres personas en paralelo. Reparto y reglas en `docs/equipo.md`: David sigue con la 001b, Yeiner con la 002 (seguimiento de obra) y Juan Manuel con la 003 (solicitudes de residentes).
 - 2026-12-10 (David): quinta ronda de preguntas de negocio para la 001b, anotada en la ficha 001 ("Respuestas de la persona"). Salieron las fichas 100 (mensajes automáticos a residentes) y 101 (fecha que propone el proveedor), con solo el pedido.
 - 2026-12-10 (David): plan de la 001b con dos ciclos de duda adversaria y sexta ronda de preguntas. Se partió en 001b (plazos del proveedor y cierre a 48 h, 34 escenarios), 001c (horario silencioso y preguntas de la mañana, 12) y 001d (residentes, 11). 001b cerrada en la rama `001b-plazos` (sin commit): plazos del proveedor, aviso al administrador y cierre a 48 h; 126 pruebas y 94,31 % de mutantes eliminados. Tres revisiones en sesión aparte, con bloqueantes solo de evidencia de rojo y verde.
-- Siguiente paso: actualizar las reglas 8 y 11 con la sexta ronda (pendiente de que David vea el cambio); después 001c, 001d, 100 y 101.
+- Siguiente paso: 001c (horario silencioso y preguntas de la mañana), 001d (residentes), 100 y 101.
 
 ## Decisiones
 
@@ -25,6 +25,7 @@ Memoria compartida entre personas y agentes, sin importar la herramienta que use
 - 2026-12-09 (Maria): al dejar un conjunto el administrador no se lleva nada. Quorum prepara la transición y luego él puede eliminar el conjunto de su cuenta. Corrige el ADR 0001, que decía que se llevaba su historial de gestión. El informe de transición pasa de v2 a v1, como última funcionalidad. Al eliminar el conjunto, sus datos se borran; entregarlos es tarea del administrador.
 - 2026-12-10: monolito en TypeScript con Vitest, StrykerJS y Playwright: `docs/adr/0002-monolito-en-typescript.md`. Skills cargadas por fase en cada agente.
 - 2026-12-10 (David, quinta ronda de la 001): se cambiaron las reglas 3, 5, 6, 7 y 8 de Tareas operativas, se agregaron la 10 (quien pregunta sin haber reportado) y la 11 (horario silencioso), y se ajustó el Alcance. Motivo: Quorum no lleva finanzas (Maria, cuarta ronda), así que el tope sale de la v1, y había que fijar plazos, avisos y mensajes antes de planear la 001b. El glosario pierde "Tope" y gana "También preguntó". Detalle en la ficha 001, "Quinta ronda".
+- 2026-12-10 (David, sexta ronda de la 001): las reglas 8 y 11 de Tareas operativas recogen lo que pasa de noche. Las preguntas "¿Quedó bien?" de una Hecha marcada de noche esperan a las 7:00 y las 48 horas cuentan desde que salen; el aviso de "no quedó bien" y el mensaje al proveedor al asignar salen de una vez.
 - Ideas nuevas de Maria (2026-12-09): importar base de datos de contactos para identificar remitentes; presentaciones para reuniones (gratis) y asambleas (cobro aparte) con estadísticas, estados financieros, obras y cartera; guardar fotos de obras por etapa para mostrar antes y después. Maria conseguirá las presentaciones de asambleas anteriores de su mamá.
 
 ## Preguntas abiertas

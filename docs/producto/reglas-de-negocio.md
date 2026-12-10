@@ -58,9 +58,10 @@ Nacen de un mensaje de WhatsApp y terminan cuando quien reportó confirma el arr
 8. **Cierre.** El proveedor envía foto del trabajo y el administrador marca Hecha, aunque no se hubiera registrado la fecha de visita. Quorum pregunta a quienes reportaron si quedó bien. Sin respuesta en 48 horas corridas, se cierra sola.
    - Si alguien que reportó dice que no, la tarea vuelve a Asignada con el mismo proveedor, en rojo, y le llega un aviso al administrador con lo que escribió la persona. El caso es del administrador: no hay recordatorios al proveedor, y si en 3 días no registra una fecha nueva, Quorum le recuerda una vez.
    - Si alguien que reportó dice que no sobre una tarea Cerrada, sigue Cerrada y el administrador recibe un solo aviso por persona.
+   - Si el administrador marca Hecha entre las 9:00 p. m. y las 6:59 a. m., la pregunta sale a las 7:00 y las 48 horas cuentan desde que sale. Lo que diga quien reportó antes de que salga la pregunta vale igual, y esa mañana ya no se pregunta.
 9. **Mantenimientos programados.** Ascensores, bomba, planta y similares generan tareas recurrentes según contrato.
 10. **Quien pregunta sin haber reportado.** Queda anotado en la tarea con cuántas veces preguntó y cuándo fue la última. Recibe una sola vez un mensaje automático, sin fecha ni proveedor. La tarea muestra "residente espera respuesta" hasta que el administrador toque "Ya le respondí". Nunca cambia el estado ni genera avisos. La advertencia por mensajes sin responder es la misma de Solicitudes.
-11. **Horario silencioso.** Los mensajes que Quorum manda solo por un plazo no salen entre las 9:00 p. m. y las 7:00 a. m. de Cali: esperan hasta las 7:00. Las respuestas a quien acaba de escribir y el aviso de crítico salen de una vez.
+11. **Horario silencioso.** Los mensajes que Quorum manda solo por un plazo, y las preguntas "¿Quedó bien?", no salen entre las 9:00 p. m. y las 7:00 a. m. de Cali: esperan hasta las 7:00. Salen de una vez las respuestas a quien acaba de escribir, el aviso de crítico, el aviso de "no quedó bien" al administrador y el mensaje al proveedor cuando el administrador asigna.
 
 Estados: Reportada → Asignada → Programada → Hecha → Cerrada.
 
