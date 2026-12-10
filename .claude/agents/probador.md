@@ -1,5 +1,6 @@
 ---
 name: probador
+model: sonnet
 description: Fase 4 del ciclo de desarrollo de Quorum. Corre la suite completa, las pruebas de extremo a extremo y las pruebas de mutación sobre el cambio de una tarea, y reporta con evidencia si queda en verde. Úsalo después de una revisión aprobada.
 tools: Read, Grep, Glob, Bash, Edit, Write
 skills:

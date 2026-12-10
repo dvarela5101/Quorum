@@ -1,5 +1,36 @@
 {
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/instalaciones-aprobadas.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
   "permissions": {
+    "allow": [
+      "Bash(npm test)",
+      "Bash(npm test *)",
+      "Bash(npm run test *)",
+      "Bash(npm run test:*)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run typecheck *)",
+      "Bash(npm run mutation)",
+      "Bash(npm run mutation *)",
+      "Bash(npm ls *)",
+      "Bash(node --version)",
+      "Bash(npm --version)",
+      "Bash(mkdir *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ],
     "deny": [
       "Read(./.env)",
       "Edit(./.env)",
@@ -21,7 +52,19 @@
       "Bash(curl *)",
       "Bash(wget *)",
       "Bash(npx *)",
-      "Bash(npm exec *)"
+      "Bash(npm exec *)",
+      "Bash(npm install)",
+      "Bash(npm install *)",
+      "Bash(npm i)",
+      "Bash(npm i *)",
+      "Bash(npm add *)",
+      "Bash(npm ci)",
+      "Bash(npm ci *)",
+      "Bash(npm update *)",
+      "Bash(npm uninstall *)",
+      "Bash(pnpm *)",
+      "Bash(yarn *)",
+      "Bash(bun *)"
     ]
   }
 }

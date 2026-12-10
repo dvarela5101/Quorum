@@ -1,5 +1,6 @@
 ---
 name: planificador
+model: sonnet
 description: Fase 1 del ciclo de desarrollo de Quorum. Convierte el pedido de una tarea en un plan con escenarios de aceptación, seams de prueba y pruebas previstas. Úsalo al iniciar cualquier funcionalidad, con la ruta de la ficha en docs/tareas/.
 tools: Read, Grep, Glob, Edit, Write
 skills:

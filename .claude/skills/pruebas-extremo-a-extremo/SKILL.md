@@ -28,4 +28,4 @@ Herramienta según el stack. Para web, la opción recomendada es Playwright. Las
 - Se corren también en tamaño de celular, porque así trabaja la usuaria principal.
 - Revisan las reglas de `pantallas-para-mayores` que se pueden medir: tamaño de letra, alto de botones, que el color siempre lleve palabra e ícono.
 
-Cuando se elija el stack, agrega aquí los comandos para levantar el entorno y correr estas pruebas.
+Mientras no haya framework web ni servidor, el recorrido se prueba con Vitest en `tests/recorrido/`, usando solo la interfaz pública del módulo y el reloj falso de `tests/apoyo/reloj-falso.ts`. Se corre con `npm test -- tests/recorrido`. Los comandos de Playwright se agregan aquí cuando una tarea elija el framework web.
