@@ -15,7 +15,7 @@ Las reglas completas están en `docs/producto/reglas-de-negocio.md`, que es la f
 
 ## Estado
 
-Fase de definición. Todavía no hay código ni stack elegido. Cuando se elija, registra la decisión en `docs/adr/` y llena las secciones de tecnologías y comandos de este archivo.
+Fase de definición. Todavía no hay código. Cada decisión de stack va en `docs/adr/`; actualiza aquí tecnologías y comandos.
 
 ## Estructura
 
@@ -29,7 +29,7 @@ Fase de definición. Todavía no hay código ni stack elegido. Cuando se elija, 
 
 ## Tecnologías y comandos
 
-Por definir.
+Monolito en TypeScript sobre Node.js, con Vitest, StrykerJS y Playwright (`docs/adr/0002-monolito-en-typescript.md`). Framework web, base de datos y proveedor de WhatsApp: por definir. Comandos: por definir con la primera tarea.
 
 ## Forma de trabajo
 

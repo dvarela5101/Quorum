@@ -5,7 +5,7 @@ Memoria compartida entre personas y agentes, sin importar la herramienta que use
 ## Dónde vamos
 
 - 2026-12-09: repositorio creado, skills de mattpocock instaladas. Alcance v1 cerrado con Maria en 4 rondas de preguntas. Sin stack ni código.
-- Siguiente paso: resolver los [Pendiente] con la mamá de Maria, elegir stack (ADR) y partir la v1 en tareas con `planear-tarea`, empezando por el flujo reporte de WhatsApp → tarea operativa.
+- Siguiente paso: primera ficha del ciclo, el ciclo de vida de una tarea operativa (reporte simulado, duplicados, estados, seguimiento a 24 h y cierre a 48 h), sin WhatsApp ni IA. Envío al proveedor fijo fuera de alcance mientras el tope esté pendiente. Resolver los [Pendiente] con la mamá de Maria.
 
 ## Decisiones
 
@@ -18,6 +18,7 @@ Memoria compartida entre personas y agentes, sin importar la herramienta que use
 - 2026-12-09 (grill ronda 4, Maria): (P15) contactos por Excel, o fotos de formatos en papel que la IA convierte a la tabla. (P16) hitos los acuerdan administrador y proveedor; se suben en documento o Quorum los detecta en WhatsApp. (P17) el asistente también ve y pone la marca de residente prioritario. (P18) corte v1/v2 aceptado; ver `docs/producto/reglas-de-negocio.md`.
 - 2026-12-09: ciclo de desarrollo obligatorio por funcionalidad: plan → implementación → revisión → prueba, un agente por fase (`.claude/agents/`), traspaso por fichas en `docs/tareas/`. TDD, extremo a extremo y mutación (mínimo 80 % pendiente de ajustar). Revisión con contexto limpio porque no hay otro proveedor de modelos.
 - 2026-12-09 (Maria): al dejar un conjunto el administrador no se lleva nada. Quorum prepara la transición y luego él puede eliminar el conjunto de su cuenta. Corrige el ADR 0001, que decía que se llevaba su historial de gestión. El informe de transición pasa de v2 a v1, como última funcionalidad. Al eliminar el conjunto, sus datos se borran; entregarlos es tarea del administrador.
+- 2026-12-10: monolito en TypeScript con Vitest, StrykerJS y Playwright: `docs/adr/0002-monolito-en-typescript.md`. Skills cargadas por fase en cada agente.
 - Ideas nuevas de Maria (2026-12-09): importar base de datos de contactos para identificar remitentes; presentaciones para reuniones (gratis) y asambleas (cobro aparte) con estadísticas, estados financieros, obras y cartera; guardar fotos de obras por etapa para mostrar antes y después. Maria conseguirá las presentaciones de asambleas anteriores de su mamá.
 
 ## Preguntas abiertas

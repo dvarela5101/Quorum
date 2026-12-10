@@ -43,7 +43,7 @@ Cada agente llena solo su sección y actualiza `Estado`.
 
 ## Pasos
 
-1. **Plan.** Llama al agente `planificador` con la ruta de la ficha. Cuando termine, muéstrale el plan a la persona y espera su aprobación. Es la única pausa obligatoria del ciclo: el `tdd` exige que la persona confirme los seams antes de escribir pruebas.
+1. **Plan.** Llama al agente `planificador` con la ruta de la ficha. Cuando termine, muéstrale el plan a la persona y espera su aprobación. Es la única pausa obligatoria del ciclo: el `tdd` exige que la persona confirme los seams antes de escribir pruebas. Si la ficha dice `Toca plata o permisos: sí`, antes de mostrar el plan pásalo por `doubt-driven-development` (lo haces tú, porque un subagente no puede lanzar otro) y agrega a la ficha lo que encuentre.
 2. **Implementación.** Llama al `implementador` con la ruta de la ficha.
 3. **Revisión.** Llama al `revisor` con la ruta de la ficha. No le pases nada más: ni tu resumen, ni la conversación, ni lo que dijo el implementador.
    - Si la ficha dice `Toca plata o permisos: sí`, no uses el subagente: lanza una sesión aparte de Claude Code, que no comparte nada con esta, y pega su respuesta tal cual en `## Revisión`:
