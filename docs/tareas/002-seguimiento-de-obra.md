@@ -2,7 +2,7 @@
 
 Issue: sin issue
 Toca plata o permisos: sí (plata: valor aprobado, lo cobrado y cobros adicionales; permisos: solo el administrador o su asistente marca hitos y aprueba cobros, y cada conjunto es de un solo administrador, ADR 0001)
-Estado: 002a implementada (002b y 002c pendientes)
+Estado: 002a probada (002b y 002c pendientes)
 
 ## Pedido
 
@@ -864,6 +864,19 @@ Escenarios sin prueba: ninguno.
 
 Veredicto: comportamiento correcto; el bloqueante es solo el umbral de mutación por archivo.
 
+#### Segunda vuelta (2026-12-10, agente `revisor` en Sonnet con contexto limpio; solo la corrección y regresiones)
+
+Resultado: aprobada
+
+Verificado por el revisor (Node 24): `npm test` 224 pruebas pasan; typecheck sin errores; mutación de `src/obras`: `errores.ts` 100 %, `fechas.ts` 100 %, `obras.ts` 99,41 %, `validar.ts` 95,21 %, total 97,56 % (8 sobrevivientes). El cambio de código es una línea en `obras.ts:53` (datos que no son objeto dan `DatoInvalido`, después de la comprobación del dueño). Los menores de pruebas faltantes de la primera vuelta quedan cubiertos y la tabla rojo/verde está completa.
+
+Bloqueantes: ninguno.
+
+Menores:
+- [validar.ts:25-29] La comprobación del año en `esFechaDeCalendario` no es redundante para años 0000 a 0099 (`Date.UTC` los lleva a 1900+). Sumar una fila con `0050-01-01` o corregir el texto de la ficha.
+- [validar.ts:22-24] Las comprobaciones del día sí son redundantes.
+- [obras.ts:85] `nuevaBase - (…)` sigue equivalente hasta 002c.
+
 ### 002b
 
 ### 002c
@@ -872,6 +885,22 @@ Veredicto: comportamiento correcto; el bloqueante es solo el umbral de mutación
 
 ### 002a
 
+Resultado: en verde (2026-12-10, probador, Node 24.24.0; sin instalar nada ni hacer commit; solo se editó esta ficha)
+
+Suite: 224 pruebas, 224 pasan, 0 fallan (6 archivos). `npm run typecheck`: sin errores.
+Extremo a extremo: `npm test -- tests/recorrido`: 2 archivos, 4 pruebas, 4 pasan. `seguimiento-obra.test.ts` cubre el camino principal (registrar, tres hitos, marcar, la obra sigue En curso hasta terminarla) y el caso que falla (marcar hito y terminar la obra de pance de Hernán: "no encontrado", nada cambia, no aparece en la lista de almendros-hernan). Sin servidor ni pantallas: Playwright no aplica todavía y no hay auditoría de accesibilidad (la tarea no tiene pantallas).
+Piso de calidad: sin `.skip`, `.only`, `.todo`, `ts-ignore`, `Stryker disable`, `istanbul` ni `eslint-disable` en `src/obras` ni `tests`; `stryker.config.json` y `vitest.config.ts` sin cambios frente a HEAD (el umbral `break` sigue en 80). Sin pruebas borradas (el único cambio sin confirmar es esta ficha).
+Mutación: `npm run mutation` oficial: total 95,59 % (607 muertos, 28 sobrevivientes), exit 0, umbral 80 superado. Por archivo de `src/obras` (el glob oficial ya los incluye; repetida solo sobre `src/obras/*.ts` con el mismo resultado): `errores.ts` 100,00 %, `fechas.ts` 100,00 %, `obras.ts` 99,41 %, `validar.ts` 95,21 %; total de `src/obras` 97,56 % (320 muertos, 8 sobrevivientes). Todos los archivos pasan 80 %. De paso, `tareas-operativas` (no es de esta tarea): `fechas-bogota.ts` 84,62 %, `tareas-operativas.ts` 95,10 %, `telefono.ts` 97,78 %, `validar.ts` 82,61 %, `zona.ts` 88,89 %.
+Sobrevivientes (8, ninguno bloquea):
+- `obras.ts:86` `+` por `-` en `nuevaBase + (valorAprobado - valorBase)`: equivalente en 002a (valor aprobado = base siempre, la diferencia es 0). Se vuelve falta de prueba en 002c, cuando haya adicionales aprobados; ahí la prueba "cambiar el valor base conserva los adicionales aprobados" lo mata.
+- `validar.ts:14` condición `internacional || digitos.length === 12` reemplazada por `true`: equivalente, un número que empieza con 57, no es internacional y no mide 12 dígitos no cumple `COLOMBIANO` ni con ni sin la rama.
+- `validar.ts:27` (cuatro mutantes, comprobación del año en `esFechaDeCalendario`): falta una prueba, ver el menor de abajo.
+- `validar.ts:46` y `validar.ts:53`, `typeof valor !== ...` quitado: la guarda es redundante para número y casi para fecha. Falta prueba para una fecha que sea un arreglo con una fecha válida (`['2026-12-30']`, que `RegExp.exec` convierte a texto y acepta). Menor.
+Menor de la revisión sobre años 0000 a 0099 en `esFechaDeCalendario`: comprobado a mano con la misma lógica (`node`): `0000-01-01`, `0050-06-15` y `0099-12-31` dan `false` (se rechazan) y `0100-01-01` da `true`. No cambia el comportamiento: la comprobación del año sí es necesaria y hoy funciona (el código no tiene falla). Lo que falta es la prueba, y por eso sobreviven los mutantes de `validar.ts:27`. No se corrigió nada. Importa en 002c: una fecha de cobro `0050-01-01` no es "posterior a hoy", así que solo esta comprobación la rechazaría.
+Fallas para el implementador: ninguna. Sugerido (no bloquea): sumar a `obras.test.ts` filas con `0050-06-15` y un arreglo como fecha, y mantener esta nota para 002c.
+
+Estado de la ficha: 002a probada.
+
 ### 002b
 
 ### 002c
@@ -879,6 +908,8 @@ Veredicto: comportamiento correcto; el bloqueante es solo el umbral de mutación
 ## Cierre
 
 ### 002a
+
+2026-12-10: 002a cerrada. Dos revisiones (la primera con un bloqueante de mutación, corregido) y una prueba en verde: 224 pruebas, typecheck limpio, mutación de `src/obras` 97,56 % (todos los archivos sobre 80 %; el más bajo `validar.ts` con 95,21 %) y mutación oficial 95,59 %. Pendiente para 002c: probar una fecha con año 0000-0099 y una fecha dada como arreglo (menores de la revisión y la prueba).
 
 ### 002b
 
